@@ -5,7 +5,7 @@ service cloud.firestore {
     // নিজের Google ইমেইল বসাও (firebase-config.js-এর BB_ADMINS-এর সঙ্গে মিলিয়ে)
     function isAdmin() {
       return signedIn() && request.auth.token.email_verified == true
-        && request.auth.token.email in ['YOUR_EMAIL@gmail.com'];
+        && request.auth.token.email in ['thetechachiever@gmail.com'];
     }
     // প্রত্যেক টেস্টারের অগ্রগতি, ব্যবহারের সময় আর মতামত — নিজে আর অ্যাডমিন পড়তে/লিখতে পারবে
     match /testers/{uid} {
