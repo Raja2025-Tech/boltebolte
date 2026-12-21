@@ -761,7 +761,7 @@ const WVC={};
 function pickVoice(k){k=k||myVK();try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));if(!vs.length)return null;const[,,lang,g]=vkOf(k);
   const gOf=v=>WV_F.test(v.name)?"f":WV_M.test(v.name)?"m":"";
   const sc=v=>(v.lang.replace("_","-").toLowerCase()===lang.toLowerCase()?30:/en[-_](US|GB)/i.test(v.lang)&&lang==="en-US"?12:0)+(gOf(v)===g?20:gOf(v)?-15:0)+(/natural|neural|enhanced|premium|online/i.test(v.name)?8:0)+(/google/i.test(v.name)?4:0)+(v.localService===false?2:0);
-  const best=vs.sort((a,b)=>sc(b)-sc(a))[0];const gb=gOf(best);WVC[k]={v:best,pitch:gb?(gb!==g?(g==="m"?.8:1.18):1):(g==="m"?.8:1.05)};if(k===myVK())webVoice=best;return WVC[k]}catch(e){return null}}
+  const best=vs.sort((a,b)=>sc(b)-sc(a))[0];const gb=gOf(best);WVC[k]={v:best,pitch:gb?(gb!==g?(g==="m"?.7:1.22):1):(g==="m"?.72:1.12)};if(k===myVK())webVoice=best;return WVC[k]}catch(e){return null}}
 
 let webUsed=false;
 function quiet(){clearTimeout(sayT);try{clipStop();window.__bbTTSStop?.()}catch(e){}if(T&&!webOnly){try{Promise.resolve(T.stop?.()).catch(()=>{})}catch(e){}}if(webUsed){try{speechSynthesis.cancel()}catch(e){}}}
