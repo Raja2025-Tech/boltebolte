@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    // নিজের Google ইমেইল বসাও (firebase-config.js-এর BB_ADMINS-এর সঙ্গে মিলিয়ে)
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email in ['YOUR_EMAIL@gmail.com'];
+    }
+    // প্রত্যেক টেস্টারের অগ্রগতি, ব্যবহারের সময় আর মতামত — নিজে আর অ্যাডমিন পড়তে/লিখতে পারবে
+    match /testers/{uid} {
+      allow read, write: if signedIn() && (request.auth.uid == uid || isAdmin());
+    }
+    // সাপ্তাহিক লিগ — সবাই দেখবে, নিজেরটাই লিখবে
+    match /board/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    // অ্যাপের নিয়ম, ঘোষণা, চ্যালেঞ্জ — সবাই পড়বে, শুধু অ্যাডমিন বদলাবে
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -198,8 +198,12 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left
 <nav class="tabbar" aria-label="প্রধান মেনু"><div class="w" id="tabs"></div></nav>
 <div id="ov" hidden></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script>
-/* Standalone build: no Claude runtime. Use the browser's own speech recognition when available. */
+/* Standalone build: Google sign-in + Firestore through Firebase; browser speech recognition for the mic. */
 window.__STANDALONE=true;
 (function(){
   const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -219,7 +223,43 @@ window.__STANDALONE=true;
     })},
     stop(){want=false;try{rec&&rec.stop()}catch(e){}return Promise.resolve()}
   }:null;
-  window.claude={use:async n=>n==="dictation"?BD:null};
+  const DL={save:({filename,data})=>{const b=new Blob([data],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return Promise.resolve()}};
+
+  const C=window.BB_FIREBASE,ADM=(window.BB_ADMINS||[]).map(s=>String(s).trim().toLowerCase());
+  const fbOK=!!(C&&C.apiKey&&!/PASTE/i.test(C.apiKey)&&window.firebase&&firebase.initializeApp);
+  let userP=null,dbNS=null,userNS=null,cur=null;const prof={};
+  if(fbOK){
+    firebase.initializeApp(C);const auth=firebase.auth(),fs=firebase.firestore();
+    try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+    const G=document.createElement("div");G.id="bbGate";G.hidden=true;
+    G.innerHTML=`<style>#bbGate{position:fixed;inset:0;z-index:9999;background:var(--bg,#f4f6fb);color:var(--ink,#141a2e);display:flex;align-items:center;justify-content:center;padding:24px max(5vw,16px)}#bbGate[hidden]{display:none}#bbGate .bx{max-width:420px;width:100%;text-align:center}#bbGate h1{font:800 40px/1.05 "Baloo Da 2",system-ui,sans-serif;color:var(--blue,#2f5bff);margin:0 0 8px}#bbGate p{margin:6px 0;color:var(--mute,#5d6680)}#bbGate button{margin-top:22px;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:10px 22px;border-radius:14px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:600 17px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}#bbGate button:focus-visible{outline:3px solid var(--blue,#2f5bff);outline-offset:2px}#bbGate .err{color:#c62828;min-height:1.4em}</style>
+      <div class="bx"><h1>Bolte Bolte</h1><p style="font-size:18px;color:var(--ink,#141a2e)">বলে বলে ইংরেজি শেখো · बोल-बोलकर अंग्रेज़ी सीखो</p><p>শুরু করতে Google দিয়ে সাইন ইন করো। তোমার অগ্রগতি যেকোনো ফোনে থাকবে।</p>
+      <button type="button" id="bbG"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google দিয়ে সাইন ইন</button>
+      <p class="err" id="bbErr" role="alert"></p><p style="font-size:13px">শুধু তোমার নাম, ইমেইল আর শেখার অগ্রগতি সেভ হয় — টেস্টের উন্নতির জন্য।</p></div>`;
+    const mount=()=>document.body.append(G);document.body?mount():addEventListener("DOMContentLoaded",mount);
+    const err=e=>{const m=String(e&&e.code||e||"");const el=document.getElementById("bbErr");if(el)el.textContent=m.includes("unauthorized-domain")?"এই ঠিকানা Firebase-এ অনুমোদিত নয় (Authorized domains)।":m.includes("popup-closed")||m.includes("cancelled")?"":"সাইন ইন হয়নি — আবার চেষ্টা করো।"};
+    G.addEventListener("click",e=>{if(!e.target.closest("#bbG"))return;const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+      auth.signInWithPopup(p).catch(e=>{if(/popup-blocked|operation-not-supported|web-storage/.test(e.code||""))auth.signInWithRedirect(p).catch(err);else err(e)})});
+    auth.getRedirectResult().catch(err);
+    userP=new Promise(res=>{let done=false;auth.onAuthStateChanged(u=>{
+      if(u){cur=u;G.hidden=true;const i=document.getElementById("obName");if(i&&!i.value)i.value=u.displayName||"";if(!done){done=true;res(u)}}
+      else{cur=null;G.hidden=false}})});
+    const wrap=s=>({id:s.id,exists:s.exists,data:()=>s.data(),metadata:{fromCache:!!(s.metadata&&s.metadata.fromCache)}});
+    const meta=()=>({name:cur.displayName||"",email:cur.email||"",photo:cur.photoURL||""});
+    dbNS={
+      doc:p=>{const r=fs.doc(p);return{get:()=>r.get().then(wrap),set:d=>{d=JSON.parse(JSON.stringify(d));if(cur&&p==="testers/"+cur.uid)d._p=meta();return r.set(d)}}},
+      collection:c=>({get:()=>fs.collection(c).get().then(q=>{q.docs.forEach(d=>{const x=d.data();if(x&&x._p)prof[d.id]=x._p});return{docs:q.docs.map(wrap)}})})
+    };
+    userNS={
+      isOwner:async()=>!!cur&&!!cur.email&&ADM.includes(cur.email.toLowerCase()),
+      canEdit:async()=>!!cur&&!!cur.email&&ADM.includes(cur.email.toLowerCase()),
+      id:async()=>cur.uid,me:async()=>({id:cur.uid,name:cur.displayName||""}),
+      profiles:async ids=>{const o={};ids.forEach(i=>{o[i]={name:(prof[i]&&prof[i].name)||"",guest:false}});return o}
+    };
+    window.__bbUser=()=>cur;
+    window.__bbSignOut=()=>auth.signOut().then(()=>{try{localStorage.removeItem("ss_state");localStorage.removeItem("mk_state")}catch(e){}location.hash="";location.reload()});
+  }
+  window.claude={use:async n=>n==="dictation"?BD:n==="downloads"?DL:!fbOK?null:n==="user"?(await userP,userNS):n==="db"?(await userP,dbNS):null};
 })();
 </script>
 <script>
@@ -502,7 +542,7 @@ const ICON=k=>SV[k]||"";
 let CFG={newcap:2,minTesters:3,passPct:70,minWpm:90,features:{talk:true,ai:true,league:true,diary:true,gift:true},announce:"",announceOn:false,challenge:{t:"",on:false,id:""}},AIraw=null;
 let ref=null,bref=null,db=null,U=null,owner=false,uid=null,myName="",ready=false;
 const hostTheme=document.documentElement.getAttribute("data-theme");
-const fresh=()=>({v:3,start:today(),days:{},checks:[],bank:{},sound:{},chunks:{},diary:[],done:{},xp:0,goal:10,freezes:1,freezeDays:[],sfx:true,learn:"bn",ui:"bn",digits:"en",theme:"auto",size:1,voice:"buttery",rate:1,autoplay:true,input:"auto"});
+const fresh=()=>({v:3,start:today(),days:{},checks:[],bank:{},sound:{},chunks:{},diary:[],done:{},xp:0,goal:10,freezes:1,freezeDays:[],sfx:true,learn:"bn",ui:"bn",digits:"en",theme:"auto",size:1,voice:"buttery",rate:1,autoplay:true,input:"auto",use:{sec:{},ses:0,first:0,last:0,dev:""},fb:[]});
 function migrate(x){x=x&&typeof x==="object"?x:fresh();const f=fresh();for(const k in f)if(x[k]===undefined||x[k]===null)x[k]=f[k];if(x.v<3){x.digits="en";x.v=3}return x}
 try{S=JSON.parse(localStorage.getItem("ss_state")||localStorage.getItem("mk_state")||"null")}catch(e){}
 S=migrate(S);
@@ -583,9 +623,17 @@ function save(){
     try{const snap=await ref.get();if(snap.exists){S=migrate(JSON.parse(JSON.stringify(snap.data())));applyLook()}ready=true;save()}catch(e){ref=null;bref=null;ready=true}
   }else ready=true;
   if(db){try{const c=await db.doc("config/app").get();if(c.exists){const d=c.data();CFG={...CFG,...JSON.parse(JSON.stringify(d)),features:{...CFG.features,...(d.features||{})}}}}catch(e){}AI=CFG.features.ai?AIraw:null}
-  applyFreeze();
+  applyFreeze();startSes();
   if(!cur&&!typeDone&&$("ov").hidden)render();else head();
 })();
+
+/* ================= usage time ================= */
+let lastAct=Date.now(),useTick=0;
+["pointerdown","keydown","touchstart","scroll"].forEach(e=>addEventListener(e,()=>{lastAct=Date.now()},{passive:true}));
+const useRec=()=>(S.use&&typeof S.use==="object"?S.use:(S.use={sec:{},ses:0,first:0,last:0,dev:""}));
+function startSes(){const x=useRec(),ua=navigator.userAgent;x.sec??={};x.ses=(x.ses||0)+1;x.first||=Date.now();x.last=Date.now();x.dev=/android/i.test(ua)?"Android":/iphone|ipad/i.test(ua)?"iPhone":/windows/i.test(ua)?"Windows":/mac/i.test(ua)?"Mac":"Other";save()}
+setInterval(()=>{if(!ready||document.hidden||Date.now()-lastAct>90000)return;const x=useRec(),k=today();x.sec??={};x.sec[k]=(x.sec[k]||0)+20;x.last=Date.now();if(++useTick%3===0)save()},20000);
+document.addEventListener("visibilitychange",()=>{if(!ready)return;if(document.hidden)save();else{lastAct=Date.now();if(Date.now()-(useRec().last||0)>30*60000)startSes()}});
 
 /* ================= derived ================= */
 const rec=(k=today())=>(S.days[k]??={xp:0,steps:{}});
@@ -967,7 +1015,7 @@ Reply only JSON: {"band": integer 1-5, "label": short ${explain()} label for the
 /* ================= talk (AI role-play) ================= */
 let TK=null;
 function vTalk(){
-  if(window.__STANDALONE)return `<h2 style="margin-top:6px">${esc(t("talk_t"))}</h2><div class="card"><p>${esc(L(["AI-র সাথে কথা বলা, AI কোচ আর টেস্টারদের লিগ শুধু Claude অ্যাপের লিংকে চলে। এই লিংকে পাঠ, অনুশীলন, উচ্চারণ আর ফ্লুয়েন্সি চেক — সব চলবে।","Talking with the AI, the AI coach and the league work only in the Claude app link. Lessons, practice, pronunciation and the fluency check all work here.","AI से बात, AI कोच और लीग सिर्फ़ Claude ऐप वाले लिंक में चलते हैं। इस लिंक में पाठ, अभ्यास, उच्चारण और फ्लुएंसी चेक सब चलेंगे।"]))}</p></div>`;
+  if(window.__STANDALONE)return `<h2 style="margin-top:6px">${esc(t("talk_t"))}</h2><div class="card"><p>${esc(L(["AI-র সাথে কথা বলা আর AI কোচ শুধু Claude অ্যাপের লিংকে চলে। এই লিংকে পাঠ, অনুশীলন, উচ্চারণ, লিগ আর ফ্লুয়েন্সি চেক — সব চলবে।","Talking with the AI and the AI coach work only in the Claude app link. Lessons, practice, pronunciation, the league and the fluency check all work here.","AI से बात और AI कोच सिर्फ़ Claude ऐप वाले लिंक में चलते हैं। इस लिंक में पाठ, अभ्यास, उच्चारण, लीग और फ्लुएंसी चेक सब चलेंगे।"]))}</p></div>`;
   if(!CFG.features.talk)return `<h2 style="margin-top:6px">${esc(t("talk_t"))}</h2><div class="card"><p>${esc(L(["এই অংশটা এখন বন্ধ রাখা আছে।","This section is switched off for now.","यह हिस्सा अभी बंद है।"]))}</p></div>`;
   if(!TK){const mine=TALKS.filter(x=>x.for.includes(S.persona)),rest=TALKS.filter(x=>!x.for.includes(S.persona));
     const tile=x=>`<button class="tile" data-t="${x.id}"><span class="ic" style="background:${x.c}">${ICON("chat")}</span><b>${esc(L(x.t))}</b><span class="sm mute en">"${esc(x.first.split(/[.!?]/)[0])}…"</span></button>`;
@@ -1010,9 +1058,19 @@ function vMe(){
   ${owner?`<a class="btn full sun" href="#admin" style="margin-top:12px">${ICON("gauge")}${esc(L(["অ্যাডমিন পোর্টাল","Admin portal","एडमिन पोर्टल"]))}</a>`:""}
   ${CFG.features.league?`<div class="card"><div class="row sp"><h3>${esc(t("league"))}</h3><span class="sm mute">${esc(t("new_monday"))}</span></div><div id="lbFull"><p class="sm mute">${esc(t("loading"))}</p></div></div>`:""}
   <div class="card"><div class="row sp"><h3>${esc(t("badges"))}</h3><span class="sm mute en">${num(earned)}/${num(BADGES.length)}</span></div><div class="badges" style="margin-top:12px">${BADGES.map(([n,f])=>`<div class="bd ${f()?"on":""}"><i>${f()?ICON("trophy"):ICON("lock")}</i>${esc(L(n))}</div>`).join("")}</div></div>
-  <div class="card"><h3>${esc(t("check_t"))}</h3>${S.checks.length?S.checks.map(c=>`<div class="row sp" style="padding:8px 0;border-top:1px solid var(--line)"><span>${esc(t("day"))} ${num(c.day)}</span><span>${num(c.wpm)} ${esc(t("wpm"))} · ${esc(t("level"))} ${c.band?num(c.band):"–"}</span></div>`).join(""):`<p class="sm mute">${esc(t("no_check"))}</p>`}<a class="btn ghost s" href="#check" style="margin-top:10px">${esc(t("take_check"))}</a></div>`
+  <div class="card"><h3>${esc(t("check_t"))}</h3>${S.checks.length?S.checks.map(c=>`<div class="row sp" style="padding:8px 0;border-top:1px solid var(--line)"><span>${esc(t("day"))} ${num(c.day)}</span><span>${num(c.wpm)} ${esc(t("wpm"))} · ${esc(t("level"))} ${c.band?num(c.band):"–"}</span></div>`).join(""):`<p class="sm mute">${esc(t("no_check"))}</p>`}<a class="btn ghost s" href="#check" style="margin-top:10px">${esc(t("take_check"))}</a></div>
+  <div class="card" id="fbCard"><h3>${esc(L(["তোমার মতামত দাও","Give feedback","अपनी राय दो"]))}</h3><p class="sm mute">${esc(L(["কী ভালো লাগছে, কী কঠিন, কী বদলানো উচিত — সরাসরি নির্মাতার কাছে যাবে।","What you like, what's hard, what to change — goes straight to the maker.","क्या अच्छा लगा, क्या मुश्किल, क्या बदलें — सीधे बनाने वाले तक जाएगा।"]))}</p>
+   <div class="row" id="fbStars" role="radiogroup" aria-label="rating" style="gap:6px;margin:10px 0">${[1,2,3,4,5].map(n=>`<button type="button" class="btn ghost s" role="radio" aria-checked="false" data-s="${n}" style="min-width:44px;font-size:20px;padding:6px 10px">☆</button>`).join("")}</div>
+   <textarea id="fbTxt" maxlength="600" placeholder="${esc(L(["এখানে লেখো…","Write here…","यहाँ लिखो…"]))}"></textarea>
+   <button class="btn s" id="fbSend" style="margin-top:10px">${esc(L(["পাঠাও","Send","भेजो"]))}</button>${(S.fb||[]).length?`<p class="sm mute" style="margin-top:8px">${esc(L(["এ পর্যন্ত পাঠিয়েছ: ","Sent so far: ","अब तक भेजा: "]))}${num(S.fb.length)}</p>`:""}</div>`
 }
-function bMe(){if(CFG.features.league)board().then(rows=>{const el=$("lbFull");if(!el)return;el.innerHTML=rows?rows.map(lbRow).join(""):`<p class="sm mute">${esc(t("league_na"))}</p>`})}
+function bMe(){bFeedback();if(CFG.features.league)board().then(rows=>{const el=$("lbFull");if(!el)return;el.innerHTML=rows?rows.map(lbRow).join(""):`<p class="sm mute">${esc(t("league_na"))}</p>`})}
+
+function bFeedback(){let st=0;const bs=[...document.querySelectorAll("#fbStars button")];
+  bs.forEach(b=>b.onclick=()=>{st=+b.dataset.s;bs.forEach(x=>{const on=+x.dataset.s<=st;x.textContent=on?"★":"☆";x.style.color=on?"var(--sunink)":"";x.setAttribute("aria-checked",+x.dataset.s===st)})});
+  $("fbSend").onclick=()=>{const tx=$("fbTxt").value.trim();if(!st&&!tx){toast(L(["তারা দাও বা কিছু লেখো","Pick stars or write something","तारे दो या कुछ लिखो"]));return}
+    S.fb=(S.fb||[]).concat([{s:st,t:tx.slice(0,600),at:Date.now(),d:dayN()}]).slice(-40);save();sfx("ok");
+    $("fbCard").innerHTML=`<h3>${esc(L(["ধন্যবাদ! 🙏","Thank you! 🙏","धन्यवाद! 🙏"]))}</h3><p class="sm mute">${esc(L(["তোমার মতামত পৌঁছে গেছে।","Your feedback has been sent.","आपकी राय पहुँच गई।"]))}</p>`}}
 
 /* ================= settings ================= */
 const seg=(id,opts,curV)=>`<div class="seg" role="radiogroup" id="${id}">${opts.map(([v,lab])=>`<button type="button" role="radio" aria-checked="${String(v)===String(curV)}" class="${String(v)===String(curV)?"on":""}" data-v="${esc(v)}">${lab}</button>`).join("")}</div>`;
@@ -1037,7 +1095,7 @@ function vSettings(){
    ${sw("sAuto",S.autoplay,t("s_autoplay"))}${sw("sSfx",S.sfx,t("s_sfx"))}</div>
   <div class="card set"><h3>${esc(t("s_profile"))}</h3>
    <p class="lab"><label for="sName">${esc(t("s_name"))}</label></p><input type="text" id="sName" maxlength="40" value="${esc(S.nick||"")}" placeholder="${esc(myName)}"></div>
-  <div class="card set"><h3>${esc(t("s_data"))}</h3><p class="sm mute">${esc(t(ref?"me_sync":"me_local"))}</p>
+  <div class="card set"><h3>${esc(t("s_data"))}</h3><p class="sm mute">${esc(t(ref?"me_sync":"me_local"))}</p>${window.__bbSignOut&&window.__bbUser?.()?`<p class="sm" style="margin-top:8px">${esc(L(["সাইন ইন: ","Signed in: ","साइन इन: "]))}<b>${esc(window.__bbUser().email||"")}</b></p><button class="btn ghost s" id="sOut" style="margin-top:8px">${esc(L(["সাইন আউট","Sign out","साइन आउट"]))}</button>`:""}
    <button class="btn ghost s" id="sRedo" style="margin-top:8px">${esc(t("redo_onboard"))}</button>
    <div id="rstBox" style="margin-top:12px"><button class="btn ghost s" id="sReset" style="color:var(--bad);border-color:var(--badbg)">${esc(t("s_reset"))}</button></div></div>`
 }
@@ -1049,10 +1107,11 @@ function bSettings(){
   $("sTest").onclick=()=>say("Hello! I'm here to help you speak English with confidence.");
   $("sAuto").onchange=e=>{S.autoplay=e.target.checked;save()};$("sSfx").onchange=e=>{S.sfx=e.target.checked;save();if(S.sfx)sfx("ok")};
   $("sName").onchange=e=>{S.nick=e.target.value.trim().slice(0,40);save();head();toast(t("saved_t"))};
+  if($("sOut"))$("sOut").onclick=()=>window.__bbSignOut();
   $("sRedo").onclick=()=>{S.onboarded=false;S.langSet=false;ob=0;save();render()};
   $("sReset").onclick=()=>{$("rstBox").innerHTML=`<p style="color:var(--bad);font-weight:600">${esc(t("reset_confirm"))}</p><div class="row"><button class="btn bad s" id="rYes">${esc(t("yes_reset"))}</button><button class="btn ghost s" id="rNo">${esc(t("cancel"))}</button></div>`;
     $("rNo").onclick=()=>render();
-    $("rYes").onclick=()=>{const keep={learn:S.learn,ui:S.ui,digits:S.digits,theme:S.theme,size:S.size,voice:S.voice,rate:S.rate,autoplay:S.autoplay,sfx:S.sfx,input:S.input,nick:S.nick,persona:S.persona,goal:S.goal,onboarded:true,langSet:true};S=Object.assign(fresh(),keep);save();location.hash="#home";render()}};
+    $("rYes").onclick=()=>{const keep={learn:S.learn,ui:S.ui,digits:S.digits,theme:S.theme,size:S.size,voice:S.voice,rate:S.rate,autoplay:S.autoplay,sfx:S.sfx,input:S.input,nick:S.nick,persona:S.persona,goal:S.goal,onboarded:true,langSet:true,use:S.use,fb:S.fb};S=Object.assign(fresh(),keep);save();location.hash="#home";render()}};
 }
 
 /* ================= admin portal (owner only) ================= */
@@ -1068,10 +1127,37 @@ async function admLoad(force){
   ADM.rows=R.map(({id,data:x})=>{const all=x.checks||[],ch=all.filter(c=>c.band>0),f=ch[0],l=ch.at(-1);
     const gain=f&&l&&ch.length>1?l.band-f.band:null,pass=gain!==null&&gain>=1&&l.wpm>=CFG.minWpm;
     const wf=all[0],wl=all.at(-1);
-    return{id,x,name:String(x.nick||names[id]?.name||"টেস্টার"),guest:!!names[id]?.guest,day:Math.max(1,diff(x.start||today(),today())+1),active:Object.keys(x.days||{}).filter(k=>tActive(x,k)).length,last:tLast(x),streak:tStreak(x),xp:x.xp||0,lessons:Object.keys(x.done||{}).length,checks:all.length,f,l,gain,pass,wf,wl,diary:(x.diary||[]).length,talk:x.talkTurns||0,learn:x.learn||"bn"}});
+    const us=x.use||{},sec=us.sec||{},secM=k=>Math.round((sec[k]||0)/60),tot=Math.round(Object.values(sec).reduce((a,b)=>a+(+b||0),0)/60);
+    let m7=0;for(let i=0;i<7;i++)m7+=secM(addD(today(),-i));
+    const fb=(x.fb||[]).filter(f=>f&&(f.s||f.t));
+    return{id,x,name:String(x.nick||names[id]?.name||x._p?.name||"টেস্টার"),email:String(x._p?.email||""),min:tot,minToday:secM(today()),min7:m7,ses:us.ses||0,lastTs:us.last||x.updated||0,dev:String(us.dev||""),fb,sec,guest:!!names[id]?.guest,day:Math.max(1,diff(x.start||today(),today())+1),active:Object.keys(x.days||{}).filter(k=>tActive(x,k)).length,last:tLast(x),streak:tStreak(x),xp:x.xp||0,lessons:Object.keys(x.done||{}).length,checks:all.length,f,l,gain,pass,wf,wl,diary:(x.diary||[]).length,talk:x.talkTurns||0,learn:x.learn||"bn"}});
   ADM.at=Date.now();return ADM.rows;
 }
-const ADMTABS=[["overview","সারসংক্ষেপ"],["testers","টেস্টার"],["control","নিয়ন্ত্রণ"],["announce","ঘোষণা"],["data","ডেটা"]];
+const ADMTABS=[["overview","সারসংক্ষেপ"],["usage","ব্যবহার"],["testers","টেস্টার"],["feedback","মতামত"],["control","নিয়ন্ত্রণ"],["announce","ঘোষণা"],["data","ডেটা"]];
+const hm=m=>m>=60?`${num(Math.floor(m/60))} ঘ ${num(m%60)} মি`:`${num(m)} মি`;
+const when=ts=>{if(!ts)return"–";try{return dig(new Date(ts).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}catch(e){return"–"}};
+const stars=n=>n?"★".repeat(n)+"☆".repeat(5-n):"";
+function admUsage(rows){
+  const td=today(),days=[...Array(14)].map((_,i)=>addD(td,i-13));
+  const perDay=days.map(k=>({k,m:rows.reduce((a,r)=>a+Math.round((r.sec[k]||0)/60),0),u:rows.filter(r=>(r.sec[k]||0)>=60).length}));
+  const mx=Math.max(1,...perDay.map(d=>d.m)),tot=rows.reduce((a,r)=>a+r.min,0),today_=perDay.at(-1);
+  const userDays=rows.reduce((a,r)=>a+Object.values(r.sec).filter(v=>v>=60).length,0);
+  const kpi=[[hm(tot),"মোট ব্যবহার"],[hm(today_.m),"আজ মোট"],[num(today_.u),"আজ ব্যবহার করেছেন"],[hm(userDays?Math.round(tot/userDays):0),"গড়/জন/দিন"],[num(rows.reduce((a,r)=>a+r.ses,0)),"মোট বার খোলা"],[num(rows.filter(r=>r.lastTs&&Date.now()-r.lastTs<600000).length),"এখন অ্যাপে (১০ মি)"]];
+  const sorted=[...rows].sort((a,b)=>b.lastTs-a.lastTs);
+  return `<div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">${kpi.map(([v,l])=>`<div class="tile" style="min-height:0;padding:14px"><b class="en" style="font-size:22px">${v}</b><span class="sm mute">${l}</span></div>`).join("")}</div>
+  <div class="card"><h3>গত ১৪ দিনের ব্যবহার</h3><p class="sm mute">প্রতিদিন সবাই মিলে কত মিনিট, আর কতজন অন্তত ১ মিনিট ব্যবহার করেছেন।</p>
+   ${perDay.map(d=>`<div class="row" style="gap:8px;flex-wrap:nowrap;margin-top:6px"><span class="sm en" style="width:52px;flex:none">${esc(dig(d.k.slice(5)))}</span><div class="bar b" style="flex:1;margin:0"><i style="width:${Math.round(d.m/mx*100)}%"></i></div><span class="sm en" style="width:96px;flex:none;text-align:right">${hm(d.m)} · ${num(d.u)} জন</span></div>`).join("")}</div>
+  <div class="card scroll"><h3>কে কতক্ষণ ব্যবহার করছেন</h3><table class="stack"><thead><tr><th>নাম</th><th>শেষ দেখা</th><th>আজ</th><th>৭ দিন</th><th>মোট</th><th>কতবার খুলেছেন</th><th>ডিভাইস</th></tr></thead><tbody>${sorted.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.email?`<br><span class="sm mute en">${esc(r.email)}</span>`:""}</td><td class="en">${esc(when(r.lastTs))}</td><td>${hm(r.minToday)}</td><td>${hm(r.min7)}</td><td>${hm(r.min)}</td><td>${num(r.ses)}</td><td>${esc(r.dev||"–")}</td></tr>`).join("")||'<tr><td colspan="7">এখনো কেউ নেই</td></tr>'}</tbody></table></div>
+  <p class="sm mute">সময় গোনা হয় শুধু যখন অ্যাপ খোলা আর মানুষ সত্যিই কিছু করছেন (৯০ সেকেন্ড চুপ থাকলে গোনা বন্ধ)।</p>`
+}
+function admFeedback(rows){
+  const all=rows.flatMap(r=>r.fb.map(f=>({...f,name:r.name,id:r.id}))).sort((a,b)=>(b.at||0)-(a.at||0));
+  const rated=all.filter(f=>f.s),avg=rated.length?(rated.reduce((a,f)=>a+f.s,0)/rated.length).toFixed(1):"–";
+  const dist=[5,4,3,2,1].map(n=>[n,rated.filter(f=>f.s===n).length]);
+  return `<div class="card row sp"><div><p class="kind">গড় রেটিং</p><p class="big en" style="font-size:44px">${esc(dig(avg))}<span style="font-size:20px">/৫</span></p><p class="sm mute">${num(all.length)}টা মতামত · ${num(new Set(all.map(f=>f.id)).size)} জন</p></div>
+   <div style="flex:1;min-width:160px">${dist.map(([n,c])=>`<div class="row" style="gap:8px;flex-wrap:nowrap"><span class="sm en" style="width:28px">${num(n)}★</span><div class="bar o" style="flex:1;margin:4px 0"><i style="width:${rated.length?Math.round(c/rated.length*100):0}%"></i></div><span class="sm en" style="width:24px;text-align:right">${num(c)}</span></div>`).join("")}</div></div>
+  ${all.map(f=>`<div class="card"><div class="row sp"><b>${esc(f.name)}</b><span class="sm mute en">${esc(when(f.at))}${f.d?" · দিন "+num(f.d):""}</span></div>${f.s?`<p style="color:var(--sunink);font-size:18px">${stars(f.s)}</p>`:""}${f.t?`<p>${esc(f.t)}</p>`:""}</div>`).join("")||'<div class="card"><p class="sm mute">এখনো কোনো মতামত আসেনি। টেস্টাররা "আমি" ট্যাব থেকে মতামত দিতে পারেন।</p></div>'}`
+}
 function vAdmin(){
   return `${back("me")}<div class="row sp"><h2>অ্যাডমিন পোর্টাল</h2><span class="badge y">শুধু আপনি দেখছেন</span></div>
   <div class="seg" style="margin-top:12px" role="tablist">${ADMTABS.map(([k,l])=>`<button role="tab" aria-selected="${k===ADM.tab}" class="${k===ADM.tab?"on":""}" data-at="${k}">${l}</button>`).join("")}</div>
@@ -1085,7 +1171,7 @@ function bAdmin(){
   if(ADM.tab==="announce"){body.innerHTML=admAnnounce();bAnnounce();return}
   const to=setTimeout(()=>{if(!ADM.rows)body.innerHTML='<div class="card"><p>লোড হতে দেরি হচ্ছে… একটু পরে আবার খুলুন।</p></div>'},10000);
   admLoad().then(rows=>{clearTimeout(to);if(!$("admBody"))return;
-    body.innerHTML=ADM.tab==="overview"?admOverview(rows):ADM.tab==="testers"?admTesters(rows):admData(rows);labelStack(body);
+    body.innerHTML=({overview:admOverview,usage:admUsage,testers:admTesters,feedback:admFeedback,data:admData})[ADM.tab](rows);labelStack(body);
     ({overview:bOverview,testers:bTesters,data:bData})[ADM.tab]?.(rows)}).catch(()=>{clearTimeout(to);body.innerHTML='<div class="card"><p>ডেটা পড়া গেল না। একটু পরে আবার চেষ্টা করুন।</p></div>'});
 }
 function admOverview(rows){
@@ -1094,11 +1180,11 @@ function admOverview(rows){
   const funnel=[["যোগ দিয়েছেন",n],["প্রথম চেক দিয়েছেন",rows.filter(r=>r.checks>=1).length],["৭+ দিন সক্রিয়",rows.filter(r=>r.active>=7).length],["২+ চেক দিয়েছেন",rows.filter(r=>r.checks>=2).length],["উন্নতি প্রমাণিত",passN]];
   const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
   const wpmGain=avg(rows.filter(r=>r.checks>=2).map(r=>r.wl.wpm-r.wf.wpm));
-  const kpi=[[n,"মোট টেস্টার"],[act1,"আজ সক্রিয়"],[act7,"৭ দিনে সক্রিয়"],[avg(rows.map(r=>r.streak)),"গড় স্ট্রিক"],[rows.reduce((a,r)=>a+r.lessons,0),"মোট পাঠ শেষ"],[(wpmGain>0?"+":"")+wpmGain,"গড় শব্দ/মিনিট বৃদ্ধি"]];
+  const kpi=[[n,"মোট টেস্টার"],[act1,"আজ সক্রিয়"],[act7,"৭ দিনে সক্রিয়"],[avg(rows.map(r=>r.streak)),"গড় স্ট্রিক"],[rows.reduce((a,r)=>a+r.lessons,0),"মোট পাঠ শেষ"],[(wpmGain>0?"+":"")+wpmGain,"গড় শব্দ/মিনিট বৃদ্ধি"],[hm(rows.reduce((a,r)=>a+r.minToday,0)),"আজ মোট ব্যবহার"],[hm(rows.reduce((a,r)=>a+r.min,0)),"মোট ব্যবহার"],[num(rows.reduce((a,r)=>a+r.fb.length,0)),"মতামত"]];
   return `<div class="card" style="background:${ok?"var(--okbg)":"var(--card)"}"><div class="row sp"><div><p class="kind">পাবলিশ সিদ্ধান্ত</p><h3 style="font-size:24px">${ok?"পাবলিশের শর্ত পূরণ হয়েছে":judged.length<CFG.minTesters?"আরও টেস্টার ও চেক দরকার":"এখনো পাবলিশ নয়"}</h3></div><p class="big en" style="font-size:44px">${num(passN)}/${num(judged.length)}</p></div>
    <div class="bar o" style="margin:10px 0"><i style="width:${judged.length?Math.round(passN/judged.length*100):0}%"></i></div>
    <p class="sm mute">নিয়ম: অন্তত ${num(CFG.minTesters)} জন, তাদের ${num(CFG.passPct)}%+ জনের লেভেল দিন ১-এর পর অন্তত ১ বেড়েছে আর শেষ চেকে মিনিটে ${num(CFG.minWpm)}+ শব্দ। নিয়ম বদলাতে "নিয়ন্ত্রণ" ট্যাবে যান।</p></div>
-  <div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">${kpi.map(([v,l])=>`<div class="tile" style="min-height:0;padding:14px"><b class="en" style="font-size:26px">${num(v)}</b><span class="sm mute">${l}</span></div>`).join("")}</div>
+  <div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">${kpi.map(([v,l])=>`<div class="tile" style="min-height:0;padding:14px"><b class="en" style="font-size:24px">${typeof v==="number"?num(v):v}</b><span class="sm mute">${l}</span></div>`).join("")}</div>
   <div class="card"><h3>টেস্টারদের যাত্রা</h3><p class="sm mute">কোন ধাপে মানুষ হারিয়ে যাচ্ছে, এখান থেকে বোঝা যায়।</p>${funnel.map(([l,v])=>`<div style="margin-top:10px"><div class="row sp sm"><span>${l}</span><b class="en">${num(v)}</b></div><div class="bar b"><i style="width:${n?Math.round(v/n*100):0}%"></i></div></div>`).join("")}</div>
   <div class="card"><h3>কাদের খোঁজ নেওয়া দরকার</h3>${rows.filter(r=>!r.last||diff(r.last,td)>=3).map(r=>`<div class="row sp" style="padding:8px 0;border-top:1px solid var(--line)"><span>${esc(r.name)}</span><span class="sm mute">${r.last?num(diff(r.last,td))+" দিন আসেননি":"এখনো শুরু করেননি"}</span></div>`).join("")||'<p class="sm mute">সবাই নিয়মিত আসছেন।</p>'}</div>
   <button class="btn ghost s" id="admRe">আবার লোড করুন</button>`
@@ -1107,13 +1193,15 @@ function bOverview(){$("admRe").onclick=()=>{ADM.rows=null;admLoad(true).then(()
 function admTesters(rows){
   if(ADM.sel){const r=rows.find(x=>x.id===ADM.sel);if(r)return admDetail(r)}
   const sorted=[...rows].sort((a,b)=>(b.last||"").localeCompare(a.last||""));
-  return `<div class="card scroll"><table class="stack"><thead><tr><th>নাম</th><th>শেষ এসেছেন</th><th>সক্রিয় দিন</th><th>স্ট্রিক</th><th>পাঠ</th><th>XP</th><th>শেষ চেক</th><th></th></tr></thead><tbody>${sorted.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.guest?' <span class="badge y">অতিথি</span>':""}</td><td class="en">${r.last?esc(dig(r.last)):"–"}</td><td>${num(r.active)}</td><td>${num(r.streak)}</td><td>${num(r.lessons)}</td><td>${num(r.xp)}</td><td>${r.wl?esc(t("lvl_wpm",r.wl.band||"–",r.wl.wpm)):"–"}</td><td><button class="btn ghost s" data-open="${esc(r.id)}">বিস্তারিত</button></td></tr>`).join("")||'<tr><td colspan="8">এখনো কেউ নেই</td></tr>'}</tbody></table></div>`
+  return `<div class="card scroll"><table class="stack"><thead><tr><th>নাম</th><th>শেষ এসেছেন</th><th>সক্রিয় দিন</th><th>স্ট্রিক</th><th>পাঠ</th><th>XP</th><th>মোট সময়</th><th>শেষ চেক</th><th></th></tr></thead><tbody>${sorted.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.guest?' <span class="badge y">অতিথি</span>':""}${r.email?`<br><span class="sm mute en">${esc(r.email)}</span>`:""}</td><td class="en">${esc(when(r.lastTs))}</td><td>${num(r.active)}</td><td>${num(r.streak)}</td><td>${num(r.lessons)}</td><td>${num(r.xp)}</td><td>${hm(r.min)}</td><td>${r.wl?esc(t("lvl_wpm",r.wl.band||"–",r.wl.wpm)):"–"}</td><td><button class="btn ghost s" data-open="${esc(r.id)}">বিস্তারিত</button></td></tr>`).join("")||'<tr><td colspan="9">এখনো কেউ নেই</td></tr>'}</tbody></table></div>`
 }
 function admDetail(r){
   const x=r.x;
   return `<button class="back" id="admBack">${ICON("back")}সব টেস্টার</button>
-  <div class="card row" style="gap:14px;flex-wrap:nowrap"><span class="av" style="width:56px;height:56px;font-size:24px;background:var(--blue)">${first1(r.name)}</span><div style="flex:1"><h3 style="font-size:22px">${esc(r.name)}</h3><p class="sm mute">দিন ${num(r.day)} · শিখছেন ${esc(L(LANG[r.learn]||LANG.bn))} থেকে · ${r.guest?"অতিথি":"প্রতিষ্ঠানের সদস্য"}</p></div></div>
-  <div class="stats3"><div><b class="en">${num(r.xp)}</b><span>XP</span></div><div><b class="en">${num(r.streak)}</b><span>স্ট্রিক</span></div><div><b class="en">${num(r.lessons)}/24</b><span>পাঠ</span></div><div><b class="en">${num(r.active)}</b><span>সক্রিয় দিন</span></div><div><b class="en">${num(r.talk)}</b><span>AI-র সাথে কথা</span></div><div><b class="en">${num(r.diary)}</b><span>ডায়েরি</span></div></div>
+  <div class="card row" style="gap:14px;flex-wrap:nowrap"><span class="av" style="width:56px;height:56px;font-size:24px;background:var(--blue)">${first1(r.name)}</span><div style="flex:1"><h3 style="font-size:22px">${esc(r.name)}</h3><p class="sm mute">দিন ${num(r.day)} · শিখছেন ${esc(L(LANG[r.learn]||LANG.bn))} থেকে${r.email?" · <span class='en'>"+esc(r.email)+"</span>":""}</p><p class="sm mute">শেষ দেখা ${esc(when(r.lastTs))}${r.dev?" · "+esc(r.dev):""}</p></div></div>
+  <div class="stats3"><div><b class="en">${num(r.xp)}</b><span>XP</span></div><div><b class="en">${num(r.streak)}</b><span>স্ট্রিক</span></div><div><b class="en">${num(r.lessons)}/24</b><span>পাঠ</span></div><div><b class="en">${num(r.active)}</b><span>সক্রিয় দিন</span></div><div><b class="en">${num(r.talk)}</b><span>AI-র সাথে কথা</span></div><div><b class="en">${num(r.diary)}</b><span>ডায়েরি</span></div><div><b class="en">${hm(r.minToday)}</b><span>আজ</span></div><div><b class="en">${hm(r.min7)}</b><span>৭ দিনে</span></div><div><b class="en">${hm(r.min)}</b><span>মোট সময় · ${num(r.ses)} বার</span></div></div>
+  <div class="card"><h3>রোজ কত মিনিট (১৪ দিন)</h3>${(()=>{const ds=[...Array(14)].map((_,i)=>addD(today(),i-13)),ms=ds.map(k=>Math.round((r.sec[k]||0)/60)),mx=Math.max(1,...ms);return `<div class="row" style="gap:3px;align-items:flex-end;height:90px;flex-wrap:nowrap;margin-top:10px">${ms.map((m,i)=>`<div title="${esc(ds[i])}: ${m} min" style="flex:1;background:${m?"var(--blue)":"var(--line)"};height:${Math.max(4,Math.round(m/mx*86))}px;border-radius:4px"></div>`).join("")}</div><div class="row sp sm mute en" style="margin-top:4px"><span>${esc(dig(ds[0].slice(5)))}</span><span>${esc(dig(ds[13].slice(5)))}</span></div>`})()}</div>
+  ${r.fb.length?`<div class="card"><h3>মতামত</h3>${[...r.fb].reverse().map(f=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row sp sm mute"><span style="color:var(--sunink)">${stars(f.s)}</span><span class="en">${esc(when(f.at))}</span></div>${f.t?`<p>${esc(f.t)}</p>`:""}</div>`).join("")}</div>`:""}
   <div class="card"><h3>ফ্লুয়েন্সি চেক</h3>${(x.checks||[]).length?(x.checks||[]).map(c=>`<div class="row sp" style="padding:8px 0;border-top:1px solid var(--line)"><span>দিন ${num(c.day)}</span><span>${num(c.wpm)} শব্দ/মিনিট · লেভেল ${c.band?num(c.band):"–"} · um/uh ${num(c.fillers)}</span></div>`).join(""):'<p class="sm mute">এখনো চেক দেননি।</p>'}</div>
   ${(x.diary||[]).length?`<div class="card"><h3>সর্বশেষ ডায়েরি</h3><p class="en">${esc(x.diary.at(-1).text)}</p></div>`:""}
   <div class="card"><h3>কাজ</h3><div class="row"><button class="btn s" id="admFreeze">${ICON("ice")}একটা ফ্রিজ উপহার দিন</button><button class="btn ghost s" id="admXp">+৫০ XP বোনাস</button></div>
@@ -1133,7 +1221,7 @@ function bTesters(rows){
   $("admXp").onclick=()=>admWrite(r,x=>{x.xp=(x.xp||0)+50;const k=today();x.days=x.days||{};x.days[k]=x.days[k]||{xp:0,steps:{}};x.days[k].xp=(x.days[k].xp||0)+50},"৫০ XP দেওয়া হয়েছে");
   $("admReset").onclick=()=>{$("admRst").innerHTML=`<p style="color:var(--bad);font-weight:600">${esc(r.name)}-এর সব XP, স্ট্রিক, পাঠ আর চেক মুছে যাবে — ফেরত আনা যাবে না।</p><div class="row"><button class="btn bad s" id="admRY">হ্যাঁ, মুছুন</button><button class="btn ghost s" id="admRN">বাতিল</button></div>`;
     $("admRN").onclick=()=>render();
-    $("admRY").onclick=()=>admWrite(r,x=>{const keep={learn:x.learn,ui:x.ui,nick:x.nick,persona:x.persona,goal:x.goal,onboarded:true,langSet:true,digits:x.digits,theme:x.theme};for(const k in x)delete x[k];Object.assign(x,fresh(),keep)},"অগ্রগতি মুছে দেওয়া হয়েছে")};
+    $("admRY").onclick=()=>admWrite(r,x=>{const keep={learn:x.learn,ui:x.ui,nick:x.nick,persona:x.persona,goal:x.goal,onboarded:true,langSet:true,digits:x.digits,theme:x.theme,use:x.use,fb:x.fb,_p:x._p};for(const k in x)delete x[k];Object.assign(x,fresh(),keep)},"অগ্রগতি মুছে দেওয়া হয়েছে")};
 }
 function admControl(){
   const f=CFG.features;
@@ -1175,8 +1263,8 @@ function admData(rows){
 }
 function bData(rows){
   $("dCsv").onclick=async()=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
-    const head=["name","learning_from","day","last_active","active_days","streak","lessons","xp","checks","first_wpm","first_level","latest_wpm","latest_level","talk_turns","diary_entries","passed"];
-    const lines=[head.join(",")].concat(rows.map(r=>[r.name,r.learn,r.day,r.last,r.active,r.streak,r.lessons,r.xp,r.checks,r.wf?.wpm??"",r.wf?.band??"",r.wl?.wpm??"",r.wl?.band??"",r.talk,r.diary,r.pass?"yes":"no"].map(q).join(",")));
+    const head=["name","learning_from","day","last_active","active_days","streak","lessons","xp","checks","first_wpm","first_level","latest_wpm","latest_level","talk_turns","diary_entries","passed","email","total_minutes","minutes_7d","sessions","last_seen","device","feedback_count","avg_stars"];
+    const lines=[head.join(",")].concat(rows.map(r=>[r.name,r.learn,r.day,r.last,r.active,r.streak,r.lessons,r.xp,r.checks,r.wf?.wpm??"",r.wf?.band??"",r.wl?.wpm??"",r.wl?.band??"",r.talk,r.diary,r.pass?"yes":"no",r.email,r.min,r.min7,r.ses,r.lastTs?new Date(r.lastTs).toISOString():"",r.dev,r.fb.length,(()=>{const a=r.fb.filter(f=>f.s);return a.length?(a.reduce((x,f)=>x+f.s,0)/a.length).toFixed(1):""})()].map(q).join(",")));
     const dl=await cl?.use?.("downloads");
     if(!dl){$("dMsg").textContent="এখানে ডাউনলোড চালু নেই — Claude অ্যাপে বা ব্রাউজারে খুলে চেষ্টা করুন।";return}
     try{await dl.save({filename:"testers-"+today()+".csv",data:"\ufeff"+lines.join("\n")});$("dMsg").textContent="ফাইল তৈরি হয়েছে।"}catch(e){$("dMsg").textContent="ডাউনলোড বাতিল বা আটকে গেছে।"}};
