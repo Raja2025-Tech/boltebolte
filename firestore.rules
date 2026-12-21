@@ -21,6 +21,17 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow write: if isAdmin();
     }
+    // সঙ্গীর চ্যাট — নিজের মেসেজ নিজেই লেখে; পড়তে পারে নিজে, জোড়ার সঙ্গী (inbox মিলিয়ে) আর অ্যাডমিন
+    function myInbox() { return get(/databases/$(database)/documents/inbox/$(request.auth.uid)).data; }
+    match /chats/{uid}/{cid}/{mid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin()
+        || (exists(/databases/$(database)/documents/inbox/$(request.auth.uid)) && myInbox().pid == uid && cid == 'c' + myInbox().cid));
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['t','at'])
+        && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 1000
+        && request.resource.data.at is number;
+      allow update, delete: if false;
+    }
     // অ্যাপের নিয়ম, ঘোষণা, চ্যালেঞ্জ — সবাই পড়বে, শুধু অ্যাডমিন বদলাবে
     match /config/{doc} {
       allow read: if true;
