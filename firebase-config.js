@@ -11,4 +11,4 @@ window.BB_FIREBASE = {
 
 // ২) অ্যাডমিন — যে Google ইমেইল দিয়ে লগইন করলে অ্যাডমিন পোর্টাল খুলবে।
 //    firestore.rules ফাইলেও একই ইমেইল বসাতে হবে।
-window.BB_ADMINS = ["YOUR_EMAIL@gmail.com"];
+window.BB_ADMINS = ["thetechachiever@gmail.com"];
