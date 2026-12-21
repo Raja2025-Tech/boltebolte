@@ -755,7 +755,7 @@ function vHome(){
    <h2>${esc(pct>=1?t("goal_done"):s?t("keep_streak",s):t("start_today"))}</h2>
    <p class="sm">${esc(rk.name)}${rk.next?" · "+esc(t("to_rank",rk.next[1],rk.next[0]-(S.xp||0))):""}</p></div>
    <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.25)" stroke-width="10" fill="none"/><circle cx="50" cy="50" r="44" stroke="#ffc83d" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${Cc.toFixed(1)}" stroke-dashoffset="${(Cc*(1-pct)).toFixed(1)}"/></svg><b class="en">${num(r.xp||0)}<span>/ ${num(g)} XP</span></b></div>
-   ${csNext()>=0&&csStateOf(csNext())==="open"?`<button class="btn full" id="hmCs">${esc(L(["আজকের ক্লাস শুরু করো","Start today's class","आज की क्लास शुरू करो"]))} · ${esc(L(["দিন ","Day ","दिन "]))}${num(csNext()+1)}</button>`:nl&&!tom?`<button class="btn full" id="goNext">${esc(t(S.done["0-0"]?"next_lesson":"first_lesson"))} · ${esc(L(UNITS[nl.ui].t))}</button>`:`<a class="btn full" href="#practice">${esc(t(tom?"today_new_done":"all_done"))}</a>`}
+   ${csNext()>=0&&csStateOf(csNext())==="open"?`<button class="btn full" id="hmCs">${esc(csDone(csNext())?L(["৩ তারার জন্য আবার করো","Retry for 3 stars","3 तारों के लिए फिर करो"]):L(["আজকের ক্লাস শুরু করো","Start today's class","आज की क्लास शुरू करो"]))} · ${esc(L(["দিন ","Day ","दिन "]))}${num(csNext()+1)}</button>`:nl&&!tom?`<button class="btn full" id="goNext">${esc(t(S.done["0-0"]?"next_lesson":"first_lesson"))} · ${esc(L(UNITS[nl.ui].t))}</button>`:`<a class="btn full" href="#practice">${esc(t(tom?"today_new_done":"all_done"))}</a>`}
   </section>
   ${(()=>{const nx=csNext(),n=csCount(),dueR=rvDue().length,st=nx>=0?csStateOf(nx):"all";return `<div class="card" style="border:2px solid var(--blue)"><div class="row sp"><p class="kind">${esc(L(["৩০ দিনের কোর্স · শুনে বোঝো, বলে শেখো","30-day course · listen, understand, speak","30 दिन का कोर्स · सुनो, समझो, बोलो"]))}</p><span class="sm mute en">${num(n)}/${num(COURSE.length)}</span></div>
    ${nx>=0?`<h3 style="font-size:20px">${esc(L(["দিন ","Day ","दिन "]))}${num(nx+1)} · ${esc(ttl(COURSE[nx]))}</h3>`:`<h3>${esc(L(["কোর্স শেষ!","Course complete!","कोर्स पूरा!"]))}</h3>`}
@@ -978,11 +978,13 @@ const ttl=d=>L([d.t[1],d.t[0],d.t[2]]);
 const mW=x=>x[S.learn==="hi"?2:1];            /* meaning of a word / phrase */
 const mD=x=>x[S.learn==="hi"?3:2];            /* meaning of a dialogue line */
 const RV=[1,2,4,7,15,30,60];
-const csState=()=>(S.cs&&typeof S.cs==="object"?S.cs:(S.cs={done:{},lis:{}}));
+const csState=()=>{const c=S.cs&&typeof S.cs==="object"?S.cs:(S.cs={done:{},lis:{},st:{}});c.st??={};return c};
+const csStars=i=>csDone(i)?(csState().st[i]??3):0;
 const csDone=i=>!!csState().done[i];
 const csCount=()=>Object.keys(csState().done).length;
-const csNext=()=>COURSE.findIndex((d,i)=>!csDone(i));
-function csStateOf(i){if(csDone(i))return"done";if(i>0&&!csDone(i-1))return"lock";if((rec().newC||0)>=Math.max(1,CFG.newcap))return"tomorrow";return"open"}
+const csNext=()=>{for(let i=0;i<COURSE.length;i++){if(csStars(i)<3)return i}return -1};
+function csStateOf(i){if(csDone(i)&&csStars(i)>=3)return"done";if(i>0&&csStars(i-1)<3)return"lock";return"open"}
+const starTxt=n=>"★".repeat(n)+"☆".repeat(3-n);
 const rvItem=id=>{const[d,k,i]=id.split(":"),D_=COURSE[+d];if(!D_)return null;const x=k==="w"?D_.w[+i]:k==="p"?D_.p[+i]:D_.d[+i];if(!x)return null;
   return k==="s"?{id,k,en:x[1],m:mD(x),d:+d}:{id,k,en:x[0],m:mW(x),d:+d}};
 const rvDue=()=>Object.entries(S.rv||{}).filter(([id,r])=>r.due<=today()&&rvItem(id)).map(([id])=>id);
@@ -1009,19 +1011,19 @@ function vCourse(){
    <h2>${esc(L(["শুনে বোঝো, বলে শেখো","Listen, understand, speak","सुनो, समझो, बोलो"]))}</h2>
    <div class="bar" style="background:rgba(255,255,255,.25);margin:10px 0"><i style="width:${(n/COURSE.length*100).toFixed(0)}%;background:#ffc83d"></i></div>
    <p class="sm">${esc(L([`${n}/${COURSE.length} দিন শেষ · রোজ ১৫–২০ মিনিট`,`${n}/${COURSE.length} days done · 15–20 min a day`,`${n}/${COURSE.length} दिन पूरे · रोज़ 15–20 मिनट`]))}</p>
-   ${nx<0?`<p><b>${esc(L(["পুরো কোর্স শেষ! এখন রিভিশন আর টানা শোনা চালিয়ে যাও।","Course complete! Keep up review and listening.","पूरा कोर्स ख़त्म! अब रिवीज़न और सुनना जारी रखो।"]))}</b></p>`:st==="open"?`<a class="btn full" href="#cday" id="csGo" style="margin-top:6px">${esc(L(["আজকের ক্লাস শুরু করো","Start today's class","आज की क्लास शुरू करो"]))} · ${esc(L(["দিন ","Day ","दिन "]))}${num(nx+1)}</a>`:`<p class="sm"><b>${esc(L(["আজকের নতুন ক্লাস শেষ — কাল পরের দিন খুলবে। এখন রিভিশন বা টানা শোনো।","Today's new class is done — the next day opens tomorrow. Review or listen now.","आज की नई क्लास पूरी — अगला दिन कल खुलेगा। अभी रिवीज़न या सुनो।"]))}</b></p>`}
+   ${nx<0?`<p><b>${esc(L(["পুরো কোর্স শেষ! এখন রিভিশন আর টানা শোনা চালিয়ে যাও।","Course complete! Keep up review and listening.","पूरा कोर्स ख़त्म! अब रिवीज़न और सुनना जारी रखो।"]))}</b></p>`:st==="open"?`<a class="btn full" href="#cday" id="csGo" style="margin-top:6px">${esc(csDone(nx)?L(["৩ তারার জন্য আবার করো","Retry for 3 stars","3 तारों के लिए फिर करो"]):L(["আজকের ক্লাস শুরু করো","Start today's class","आज की क्लास शुरू करो"]))} · ${esc(L(["দিন ","Day ","दिन "]))}${num(nx+1)}</a>`:`<p class="sm"><b>${esc(L(["আজকের নতুন ক্লাস শেষ — কাল পরের দিন খুলবে। এখন রিভিশন বা টানা শোনো।","Today's new class is done — the next day opens tomorrow. Review or listen now.","आज की नई क्लास पूरी — अगला दिन कल खुलेगा। अभी रिवीज़न या सुनो।"]))}</b></p>`}
   </section>
   <div class="tiles" style="margin-top:12px">
    <a class="tile" href="#review"><span class="ic" style="background:#8a4fd8">${ICON("cards")}</span><b>${esc(L(["মনে রাখো (রিভিশন)","Remember (review)","याद रखो (रिवीज़न)"]))}</b><span class="sm mute">${esc(due?L([`আজ ${due}টা ফিরে এসেছে`,`${due} due today`,`आज ${due} बाक़ी`]):L(["শেখা জিনিস ঠিক সময়ে আবার আসবে","Learned items come back at the right time","सीखी चीज़ें सही समय पर लौटेंगी"]))}</span>${due?`<span class="badge">${num(due)}</span>`:""}</a>
    <a class="tile" href="#listen"><span class="ic" style="background:#0f9d76">${ICON("spk")}</span><b>${esc(L(["টানা শোনো","Keep listening","लगातार सुनो"]))}</b><span class="sm mute">${esc(L(["শেখা সব কথোপকথন — বাসে, হাঁটতে হাঁটতে","All learned conversations — on the bus, on a walk","सीखी सारी बातचीत — बस में, टहलते हुए"]))}</span></a></div>
   <div class="card"><h3>${esc(L(["কীভাবে কাজ করে","How it works","यह कैसे काम करता है"]))}</h3>
    ${[["১","আগে শুধু শোনো — লেখা ছাড়া। বাচ্চারা যেভাবে ভাষা শেখে।","First just listen — no text. The way children learn.","पहले सिर्फ़ सुनो — बिना लिखे। जैसे बच्चे सीखते हैं।"],["২","তারপর শব্দ, ফ্রেজ আর বাক্যের মানে বোঝো, নকল করে জোরে বলো।","Then learn the meaning of words, phrases and sentences, and say them aloud.","फिर शब्द, फ़्रेज़ और वाक्यों का मतलब समझो, ज़ोर से बोलो।"],["৩","বাংলা দেখে ইংরেজিতে বলো — মাথায় অনুবাদ না করে।","See it in your language, say it in English — without translating in your head.","अपनी भाषा में देखो, अंग्रेज़ी में बोलो — दिमाग़ में अनुवाद किए बिना।"],["৪","শেখা জিনিস ১, ২, ৪, ৭, ১৫, ৩০ দিন পরে আবার আসবে — চিরকাল মনে থাকবে।","Items return after 1, 2, 4, 7, 15 and 30 days — so they stick for good.","सीखी चीज़ें 1, 2, 4, 7, 15, 30 दिन बाद लौटेंगी — हमेशा याद रहेंगी।"]].map(([n,b,e,h],k)=>`<div class="row" style="gap:10px;flex-wrap:nowrap;margin-top:10px;align-items:flex-start"><span class="av" style="width:30px;height:30px;font-size:15px;background:var(--blue);flex:none">${num(k+1)}</span><span>${esc(L([b,e,h]))}</span></div>`).join("")}</div>
-  <div class="card"><h3>${esc(L(["৩০ দিনের পরিকল্পনা","30-day plan","30 दिन की योजना"]))}</h3>
-   ${COURSE.map((d,i)=>{const s=csStateOf(i);return `<button class="row sp cdrow" data-cd="${i}" style="width:100%;padding:10px 0;border-top:1px solid var(--line);flex-wrap:nowrap;text-align:left;${s==="lock"||s==="tomorrow"?"opacity:.6":""}"><span style="flex:1"><span class="sm mute">${esc(L(["দিন ","Day ","दिन "]))}${num(i+1)}</span><br><b>${esc(ttl(d))}</b>${s==="done"&&csState().lis[i]?` <span class="sm mute">· ${esc(L(["বোঝা: ","understood: ","समझ: "]))}${"●".repeat(csState().lis[i])}${"○".repeat(3-csState().lis[i])}</span>`:""}</span><span class="qi" style="${s==="done"?"color:var(--ok)":""}">${s==="done"?ICON("check"):s==="open"?"▶":ICON("lock")}</span></button>`}).join("")}</div>`
+  <div class="card"><h3>${esc(L(["৩০ দিনের পরিকল্পনা","30-day plan","30 दिन की योजना"]))}</h3><p class="sm mute">${esc(L(["প্রতিটা দিনে ৩ তারা (★★★) পেলে পরের দিন খুলবে। ঠিক উত্তর আর ঠিকঠাক বলা থেকে তারা আসে।","Get 3 stars (★★★) on a day to open the next one. Stars come from right answers and clear speaking.","हर दिन में 3 तारे (★★★) लाओ तो अगला दिन खुलेगा। तारे सही जवाब और साफ़ बोलने से मिलते हैं।"]))}</p>
+   ${COURSE.map((d,i)=>{const s=csStateOf(i);return `<button class="row sp cdrow" data-cd="${i}" style="width:100%;padding:10px 0;border-top:1px solid var(--line);flex-wrap:nowrap;text-align:left;${s==="lock"||s==="tomorrow"?"opacity:.6":""}"><span style="flex:1"><span class="sm mute">${esc(L(["দিন ","Day ","दिन "]))}${num(i+1)}</span><br><b>${esc(ttl(d))}</b>${s==="done"&&csState().lis[i]?` <span class="sm mute">· ${esc(L(["বোঝা: ","understood: ","समझ: "]))}${"●".repeat(csState().lis[i])}${"○".repeat(3-csState().lis[i])}</span>`:""}</span>${csDone(i)?`<span class="en" style="color:var(--sunink);font-size:18px;margin-right:8px">${starTxt(csStars(i))}</span>`:""}<span class="qi" style="${s==="done"?"color:var(--ok)":""}">${s==="done"?ICON("check"):s==="open"?"▶":ICON("lock")}</span></button>`}).join("")}</div>`
 }
 function bCourse(){
   document.querySelectorAll("[data-cd]").forEach(b=>b.onclick=()=>{const i=+b.dataset.cd,s=csStateOf(i);
-    if(s==="lock"){toast(L(["আগে এটা শেষ করো: দিন ","Finish this first: Day ","पहले यह पूरा करो: दिन "])+num(csNext()+1));return}
+    if(s==="lock"){toast(L(["আগের দিনে ৩ তারা পেলে খুলবে: দিন ","Get 3 stars on the previous day first: Day ","पिछले दिन में 3 तारे लाओ: दिन "])+num(csNext()+1));return}
     if(s==="tomorrow"){toast(L(["আজকের নতুন ক্লাস শেষ — কাল খুলবে","Today's new class is done — opens tomorrow","आज की नई क्लास पूरी — कल खुलेगी"]));return}
     CD=null;csStart(i)});
   $("csGo")&&($("csGo").onclick=e=>{e.preventDefault();CD=null;csStart(csNext())});
@@ -1034,7 +1036,7 @@ function csStart(i){
   const steps=[{k:"intro"},{k:"listen"},...d.q.map((q,j)=>({k:"gist",i:j,o:shuffle(q[1].map((x,n)=>n))})),{k:"words"},
     ...wq.map(j=>({k:"wq",i:j,o:shuffle([j,...shuffle(d.w.map((_,n)=>n).filter(n=>n!==j)).slice(0,3)])})),{k:"phr"},
     ...d.d.map((_,j)=>({k:"line",i:j})),...sq.map(j=>({k:"say",i:j})),{k:"relisten"},{k:"done"}];
-  CD={d:i,st:0,steps,xp:0,ok:0,ans:null,res:""};location.hash="#cday";render()}
+  CD={d:i,st:0,steps,xp:0,ok:0,ans:null,res:"",best:{},first:{}};location.hash="#cday";render()}
 const csCur=()=>CD&&CD.steps[CD.st];
 function csNextStep(){stopPlay();stopAll();CD.st=Math.min(CD.steps.length-1,CD.st+1);CD.ans=null;CD.res="";render();scrollTo(0,0)}
 function csXP(n){CD.xp+=n;addXP(n)}
@@ -1072,8 +1074,11 @@ function vCday(){
     <div class="row"><button class="btn" id="cdMic">${ICON("mic")}${esc(t("say_btn"))}</button><button class="btn ghost s" id="cdShow">${esc(t("show_ans"))}</button></div><div id="cdOut" style="margin-top:12px">${CD.res}</div>${nextBtn()}`}
   if(s.k==="done"){const lv=csState().lis[CD.d]||0;b=`<div class="card done" style="text-align:center"><div class="trw" style="color:var(--sunink)">${ICON("trophy")}</div><h2>${esc(L(["দিন ","Day ","दिन "]))}${num(CD.d+1)} ${esc(L(["শেষ!","done!","पूरा!"]))}</h2>
     <p>${esc(L(["আজ শিখলে: ৬টা শব্দ, ৫টা ফ্রেজ, ৬টা বাক্য।","Today: 6 words, 5 phrases, 6 sentences.","आज सीखा: 6 शब्द, 5 फ़्रेज़, 6 वाक्य।"]))}</p><p class="sm mute">${esc(L(["কাল এগুলো রিভিশনে আবার আসবে — তখনই আসল মনে রাখা শুরু।","They come back in review tomorrow — that's when they really stick.","कल ये रिवीज़न में लौटेंगे — तभी असली याद बनती है।"]))}</p>
+    ${(()=>{const sc=CD.sc||{stars:1,ok:0,n:0};return `<p class="en" style="font-size:40px;color:var(--sunink);margin:6px 0;letter-spacing:4px">${starTxt(sc.stars)}</p><p class="sm">${esc(L([`${sc.ok}/${sc.n} ঠিক`,`${sc.ok}/${sc.n} correct`,`${sc.ok}/${sc.n} सही`]))}</p>
+    ${sc.stars>=3?(CD.d+1<COURSE.length?`<p><span class="badge g">${esc(L(["দিন ","Day ","दिन "]))}${num(CD.d+2)} ${esc(L(["খুলে গেছে!","is unlocked!","खुल गया!"]))}</span></p>`:""):`<p style="color:var(--bad);font-weight:600">${esc(L(["৩ তারা পেলে পরের দিন খুলবে। আবার চেষ্টা করো — এবার আরও সহজ লাগবে।","Get 3 stars to open the next day. Try again — it'll feel easier now.","3 तारे लाओ तो अगला दिन खुलेगा। फिर कोशिश करो — अब आसान लगेगा।"]))}</p>`}`})()}
     ${lv?`<p>${esc(L(["বোঝার মাত্রা: ","Understanding: ","समझ: "]))}${"●".repeat(lv)}${"○".repeat(3-lv)}</p>`:""}<p class="en" style="font-size:22px"><b>+${num(CD.xp)} XP</b></p></div>
-    <div class="row" style="flex-wrap:nowrap"><a class="btn ghost" style="flex:1" href="#course">${esc(L(["কোর্স","Course","कोर्स"]))}</a><a class="btn" style="flex:1" href="#home">${esc(L(["হোম","Home","होम"]))}</a></div>`}
+    ${(CD.sc?.stars||0)<3?`<button class="btn full" id="cdRetry" style="margin-bottom:10px">${esc(L(["আবার করো","Try again","फिर करो"]))}</button>`:CD.d+1<COURSE.length?`<button class="btn full" id="cdNextDay" style="margin-bottom:10px">${esc(L(["পরের দিন শুরু করো","Start the next day","अगला दिन शुरू करो"]))} · ${num(CD.d+2)}</button>`:""}
+    <div class="row" style="flex-wrap:nowrap"><a class="btn ghost" style="flex:1" href="#course">${esc(L(["কোর্স","Course","कोर्स"]))}</a><a class="btn ghost" style="flex:1" href="#home">${esc(L(["হোম","Home","होम"]))}</a></div>`}
   return top+`<div style="margin-top:14px">${b}</div>`
 }
 function bCday(){
@@ -1087,29 +1092,31 @@ function bCday(){
   if((s.k==="listen"||s.k==="relisten")&&CD.autoSt!==CD.st){CD.autoSt=CD.st;setTimeout(()=>{if(csCur()===s)play(1)},400)}
   document.querySelectorAll("[data-lv]").forEach(x=>x.onclick=()=>{CD.ans=+x.dataset.lv;csState().lis[CD.d]=CD.ans;save();render()});
   $("cdRe")&&($("cdRe").onclick=()=>playLines(d.d,{rate:.9}));
-  document.querySelectorAll("[data-g]").forEach(x=>x.onclick=()=>{CD.ans=+x.dataset.g;const ok=CD.ans===d.q[s.i][2];if(ok){sfx("ok");csXP(3)}else sfx("bad");render()});
+  document.querySelectorAll("[data-g]").forEach(x=>x.onclick=()=>{CD.ans=+x.dataset.g;const ok=CD.ans===d.q[s.i][2];CD.first[CD.st]??=ok;if(ok){sfx("ok");csXP(3)}else sfx("bad");render()});
   if(s.k==="wq"&&CD.ans===null)setTimeout(()=>say(d.w[s.i][0]),300);
-  document.querySelectorAll("[data-wq]").forEach(x=>x.onclick=()=>{CD.ans=+x.dataset.wq;if(CD.ans===s.i){sfx("ok");csXP(2)}else sfx("bad");render();say(d.w[s.i][0])});
+  document.querySelectorAll("[data-wq]").forEach(x=>x.onclick=()=>{CD.ans=+x.dataset.wq;CD.first[CD.st]??=CD.ans===s.i;if(CD.ans===s.i){sfx("ok");csXP(2)}else sfx("bad");render();say(d.w[s.i][0])});
   const rep=(btn,target,out)=>{let txt="";mic(btn,{p:v=>out.textContent=t("listening")+" "+v,f:v=>txt+=" "+v,end:()=>{if(!txt.trim()){out.textContent=t("nothing_heard");return}const r=score(target,txt);out.innerHTML=`<span class="badge ${r.pct>=60?"g":"r"}">${esc(t("matched",r.pct))}</span> <span class="en">${r.html}</span>`;if(r.pct>=60){sfx("ok");csXP(1)}else sfx("bad");if(r.pct>=80)rec().good=(rec().good||0)+1}})};
   document.querySelectorAll("[data-wm]").forEach(x=>x.onclick=()=>{const w=d.w[+x.dataset.wm];rep(x,w[0],$("wr"+x.dataset.wm))});
   document.querySelectorAll("[data-pm]").forEach(x=>x.onclick=()=>{const p=d.p[+x.dataset.pm];rep(x,p[0],$("pr"+x.dataset.pm))});
   if(s.k==="line"&&!CD.res)setTimeout(()=>{if(csCur()===s&&!CD.res)say(d.d[s.i][1])},350);
   $("cdMic")&&($("cdMic").onclick=e=>{const target=s.k==="line"?d.d[s.i][1]:d.p[s.i][0];let txt="";const out=$("cdOut");out.innerHTML=`<p class="sm mute">${esc(t("listening"))}</p>`;stopPlay();
     mic(e.currentTarget,{p:v=>out.innerHTML=`<p class="en">${esc((txt+" "+v).trim())}</p>`,f:v=>txt+=" "+v,end:()=>{if(!txt.trim()){out.innerHTML=`<p class="sm mute">${esc(t("nothing_heard"))}</p>`;return}
-      const r=score(target,txt),ok=r.pct>=60;CD.res=`<p><span class="badge ${ok?"g":"r"}">${esc(t("matched",r.pct))}</span></p><p class="en">${r.html}</p>${s.k==="say"?`<p class="sm">${corr(target)}</p>`:""}`;out.innerHTML=CD.res;
+      const r=score(target,txt),ok=r.pct>=60;CD.best[CD.st]=Math.max(CD.best[CD.st]||0,r.pct);CD.res=`<p><span class="badge ${ok?"g":"r"}">${esc(t("matched",r.pct))}</span></p><p class="en">${r.html}</p>${s.k==="say"?`<p class="sm">${corr(target)}</p>`:""}`;out.innerHTML=CD.res;
       if(ok){sfx("ok");csXP(s.k==="say"?3:2)}else sfx("bad");if(r.pct>=80)rec().good=(rec().good||0)+1;if(s.k==="say"||!ok)say(target,.9)}})});
-  $("cdShow")&&($("cdShow").onclick=()=>{const p=d.p[s.i];CD.res=`<p class="en"><b>${esc(p[0])}</b></p>`;$("cdOut").innerHTML=CD.res;say(p[0],.9)});
-  if(s.k==="done"&&!CD.fin){CD.fin=1;sfx("win");confetti()}
+  $("cdShow")&&($("cdShow").onclick=()=>{const p=d.p[s.i];CD.peek=CD.peek||{};if(!(CD.best[CD.st]>=60))CD.peek[CD.st]=1;CD.res=`<p class="en"><b>${esc(p[0])}</b></p>`;$("cdOut").innerHTML=CD.res;say(p[0],.9)});
+  if(s.k==="done"&&!CD.fin){CD.fin=1;sfx("win");if((CD.sc?.stars||0)>=3)confetti()}
+  $("cdRetry")&&($("cdRetry").onclick=()=>csStart(CD.d));$("cdNextDay")&&($("cdNextDay").onclick=()=>csStart(CD.d+1));
 }
+function csScore(){let ok=0,n=0;CD.steps.forEach((x,j)=>{if(x.k==="gist"||x.k==="wq"){n++;if(CD.first[j])ok++}else if(x.k==="line"||x.k==="say"){n++;if((CD.best[j]||0)>=60&&!(CD.peek&&CD.peek[j]))ok++}});const pct=n?ok/n:0;return{ok,n,stars:pct>=.85?3:pct>=.6?2:1}}
 function csFinish(){
-  const i=CD.d,first=!csDone(i),cs=csState();cs.done[i]=today();S.rv=S.rv||{};
+  const i=CD.d,first=!csDone(i),cs=csState(),sc=csScore();CD.sc=sc;cs.st[i]=Math.max(cs.st[i]||0,sc.stars);cs.done[i]=cs.done[i]||today();S.rv=S.rv||{};
   if(first){const nd=addD(today(),1);COURSE[i].w.forEach((_,j)=>S.rv[`${i}:w:${j}`]??={box:0,due:nd});COURSE[i].p.forEach((_,j)=>S.rv[`${i}:p:${j}`]??={box:0,due:nd});COURSE[i].d.forEach((_,j)=>S.rv[`${i}:s:${j}`]??={box:0,due:nd});rec().newC=(rec().newC||0)+1}
   rec().steps.course=1;csXP(first?25:8);save()
 }
 
 /* ---------- spaced review ---------- */
 let RVS=null;
-window.__bb={get CD(){return CD},get S(){return S}};
+window.__bb={get CD(){return CD},get S(){return S}};window.COURSE_T=COURSE;
 function rvBuild(){const due=shuffle(rvDue()).slice(0,15);RVS={list:due.map((id,n)=>({id,mode:rvItem(id).k==="s"?"listen":n%2?"speak":"listen"})),pos:0,ans:null,res:"",right:0}}
 function rvOpts(it){const pool=Object.keys(S.rv||{}).map(rvItem).filter(x=>x&&x.k===it.k&&x.id!==it.id&&x.m!==it.m);
   let o=shuffle(pool).slice(0,3);if(o.length<3){const extra=COURSE.flatMap((D_,d)=>(it.k==="s"?D_.d.map((x,j)=>({m:mD(x),id:d+":s:"+j})):(it.k==="w"?D_.w:D_.p).map((x,j)=>({m:mW(x),id:d+":"+it.k+":"+j})))).filter(x=>x.id!==it.id&&x.m!==it.m);o=o.concat(shuffle(extra).slice(0,3-o.length))}
@@ -1539,7 +1546,7 @@ async function admLoad(force){
     const us=x.use||{},sec=us.sec||{},secM=k=>Math.round((sec[k]||0)/60),tot=Math.round(Object.values(sec).reduce((a,b)=>a+(+b||0),0)/60);
     let m7=0;for(let i=0;i<7;i++)m7+=secM(addD(today(),-i));
     const fb=(x.fb||[]).filter(f=>f&&(f.s||f.t));
-    const cdn=Object.keys(x.cs?.done||{}).length,lv=Object.values(x.cs?.lis||{}),rvT=Object.keys(x.rv||{}).length,rvS=Object.values(x.rv||{}).filter(r=>r.box>=3).length;
+    const cdn=Object.keys(x.cs?.done||{}).filter(k=>(x.cs?.st?.[k]??3)>=3).length,lv=Object.values(x.cs?.lis||{}),rvT=Object.keys(x.rv||{}).length,rvS=Object.values(x.rv||{}).filter(r=>r.box>=3).length;
     return{id,x,cdn,lis:lv.length?(lv.reduce((a,b)=>a+b,0)/lv.length):0,rvT,rvS,name:String(x.nick||names[id]?.name||x._p?.name||"টেস্টার"),email:String(x._p?.email||""),min:tot,minToday:secM(today()),min7:m7,ses:us.ses||0,lastTs:us.last||x.updated||0,dev:String(us.dev||""),fb,sec,guest:!!names[id]?.guest,day:Math.max(1,diff(x.start||today(),today())+1),active:Object.keys(x.days||{}).filter(k=>tActive(x,k)).length,last:tLast(x),streak:tStreak(x),xp:x.xp||0,lessons:Object.keys(x.done||{}).length,checks:all.length,f,l,gain,pass,wf,wl,diary:(x.diary||[]).length,talk:x.talkTurns||0,learn:x.learn||"bn"}});
   ADM.at=Date.now();return ADM.rows;
 }
