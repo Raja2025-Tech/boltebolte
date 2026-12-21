@@ -13,6 +13,8 @@
 5. Firestore → **Rules** → `firestore.rules` ফাইলের লেখা পেস্ট করো, নিজের ইমেইল বসিয়ে **Publish**।
 6. Project settings → **Your apps → Web (</>)** → app রেজিস্টার করো → `firebaseConfig` মানগুলো `firebase-config.js`-এ বসাও, `BB_ADMINS`-এ নিজের ইমেইল দাও → commit।
 
+7. (AI সঙ্গীর জন্য, ঐচ্ছিক) **Build → AI Logic → Get started → Gemini Developer API** চালু করো। না করলে "কথা বলো" অ্যাপের নিজস্ব প্র্যাকটিস সঙ্গী দিয়ে চলবে।
+
 Firebase কনফিগ না বসানো পর্যন্ত অ্যাপ সাইন-ইন ছাড়া চলে, অগ্রগতি শুধু ফোনে থাকে।
 
 ## কী কী সেভ হয়

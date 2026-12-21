@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2f5bff">
 <title>Bolte Bolte টেস্ট</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="A game-like app for Bengali and Hindi speakers learning to speak English, used for private testing before launch. Learners follow a lesson path, keep a daily goal and streak, do speaking, word-order and speed drills, practise pronunciation traps, review phrase cards, keep a voice diary, chat with an AI partner in role-plays, and take fluency checks on day 1, 14 and 30. Testers compete on a weekly leaderboard; the owner sees everyone's progress and a publish decision. Like Duolingo or a spoken English course app.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,7 +159,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bd i{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 6px;border-radius:50%;background:var(--line);font-style:normal}
 .bd i svg{width:30px;height:30px}
 .bd.on{color:var(--ink);font-weight:600}.bd.on i{background:var(--sun);color:#3d2a00}
-.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:16px;font-weight:600;box-shadow:var(--shadow);animation:pop .3s;max-width:calc(100% - 32px);text-align:center}
+@keyframes pulseN{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}.node.pulse{animation:pulseN .5s 3}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:16px;font-weight:600;box-shadow:var(--shadow);animation:pop .3s;max-width:calc(100% - 32px);text-align:center}
 @keyframes pop{from{transform:translate(-50%,-10px);opacity:0}}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
 .conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
@@ -259,7 +261,16 @@ window.__STANDALONE=true;
     window.__bbUser=()=>cur;
     window.__bbSignOut=()=>auth.signOut().then(()=>{try{localStorage.removeItem("ss_state");localStorage.removeItem("mk_state")}catch(e){}location.hash="";location.reload()});
   }
-  window.claude={use:async n=>n==="dictation"?BD:n==="downloads"?DL:!fbOK?null:n==="user"?(await userP,userNS):n==="db"?(await userP,dbNS):null};
+  /* AI partner through Firebase AI Logic (Gemini). If it isn't set up, the app falls back to its built-in practice partner. */
+  let aiP=null;
+  const getModel=()=>aiP??=(async()=>{const V="11.10.0";
+    const A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),X=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
+    const app=A.initializeApp(C,"bb-ai"),ai=X.getAI(app,{backend:new X.GoogleAIBackend()});
+    return X.getGenerativeModel(ai,{model:window.BB_AI_MODEL||"gemini-2.5-flash",generationConfig:{responseMimeType:"application/json",temperature:.7}})})().catch(e=>{aiP=null;throw e});
+  const toText=i=>typeof i==="string"?i:(i||[]).map(m=>(m.role==="assistant"?"Assistant: ":"User: ")+m.content).join("\n");
+  const SAMPLE=fbOK&&window.BB_AI!==false?Object.assign(async i=>{const m=await getModel();const r=await m.generateContent(toText(i));return{text:r.response.text(),truncated:false}},{
+    json:async i=>{const m=await getModel();const r=await m.generateContent(toText(i));let tx=r.response.text().trim().replace(/^```(json)?/i,"").replace(/```$/,"");return JSON.parse(tx)}}):null;
+  window.claude={use:async n=>n==="dictation"?BD:n==="downloads"?DL:n==="sample"?SAMPLE:!fbOK?null:n==="user"?(await userP,userNS):n==="db"?(await userP,dbNS):null};
 })();
 </script>
 <script>
@@ -556,6 +567,25 @@ function applyLook(){
 }
 applyLook();
 
+const TALKQ={
+shop:[["Sure! What size do you wear?","I wear medium size."],["What colour would you like?","I would like a blue one."],["This one is 899 rupees. Is that okay for you?","It is a bit expensive. Can you give a discount?"],["Would you like to try it on?","Yes, please. Where is the trial room?"],["How would you like to pay — cash or UPI?","I will pay by UPI."]],
+int:[["What are your strengths?","I am hard-working and I learn new things quickly."],["Why do you want to join our company?","I like your work culture and I want to grow here."],["Tell me about a challenge you faced at work or college.","Once I had a tight deadline, so I planned my time and finished it."],["Where do you see yourself in five years?","I see myself as a team leader in this field."],["Do you have any questions for us?","Yes. What does a normal day look like in this job?"]],
+friend:[["Nice! What do you do in your free time?","I like watching cricket and listening to music."],["Have you been to any good places to eat around here?","Yes, there is a nice biryani place near the station."],["How do you come to office every day?","I come by metro. It takes about forty minutes."],["What kind of movies do you like?","I like comedy movies."],["Shall we have lunch together tomorrow?","Sure, let's meet at one o'clock."]],
+doc:[["Since when do you have this problem?","I have had a fever for two days."],["Do you have any other symptoms?","Yes, I also have a headache and a sore throat."],["Are you taking any medicine right now?","No, I am not taking any medicine."],["Do you have any allergies?","No, I don't have any allergies."],["Please take this medicine after food, twice a day. Any questions?","How many days should I take it?"]],
+tourist:[["Is it far from here? Can I walk?","It is about two kilometres. You can take a taxi."],["Which way should I go first?","Go straight and turn left at the signal."],["Is there a good place to eat nearby?","Yes, try the restaurant on Park Street."],["Is it safe to take the metro?","Yes, the metro is safe and cheap."],["Thank you so much! Any other place I should visit?","You should visit Howrah Bridge in the evening."]],
+client:[["How long will it take to complete?","It will take about two weeks."],["What will be the total cost?","The total cost will be fifty thousand rupees."],["Can you send me the details by email?","Sure, I will send you an email today."],["What documents do you need from me?","Please send your PAN card and last year's bills."],["Great. When can we start?","We can start from next Monday."]],
+media:[["What was the hardest part of your journey?","The hardest part was the first year, when nobody knew me."],["Who has supported you the most?","My family has supported me the most."],["What is your message for young people?","Work hard every day and never give up."],["What are you working on next?","I am working on a new project. It will come out next year."],["Thank you! Anything you want to say to your fans?","Thank you for all your love and support."]]};
+const FIXRULES=[[/\bi am agree\b/i,"I am agree","I agree"],[/\bmore better\b/i,"more better","better"],[/\bdiscuss about\b/i,"discuss about","discuss"],[/\bdidn'?t (went)\b/i,"didn't went","didn't go"],[/\bdidn'?t (came)\b/i,"didn't came","didn't come"],[/\bdidn'?t (saw)\b/i,"didn't saw","didn't see"],[/\b(he|she) (go|do|have|want|like|work|live|come)\b/i,null,null],[/^myself (\w+)/i,null,null],[/\bsince (\d+|two|three|four|five|many) (years|months|days|weeks)\b/i,null,null],[/\bi am having (a |an |one |two )?(car|house|brother|sister|phone|bike)\b/i,null,null],[/\brevert back\b/i,"revert back","reply"],[/\bcousin brother\b/i,"cousin brother","cousin"]];
+function offFix(v){for(const [re,a,b] of FIXRULES){const m=v.match(re);if(!m)continue;let w=a,r=b;
+  if(!a){if(/^(he|she)$/i.test(m[1])){const vb={go:"goes",do:"does",have:"has"}[m[2].toLowerCase()]||m[2]+"s";w=m[0];r=m[1]+" "+vb}
+   else if(/^myself/i.test(m[0])){w=m[0];r="I am "+m[1]}
+   else if(/^since/i.test(m[0])){w=m[0];r="for "+m[1]+" "+m[2]}
+   else{w=m[0];r="I have "+(m[1]||"a ")+m[2]}}
+  return L([`"${w}" নয়, বলো "${r}"`,`Say "${r}", not "${w}"`,`"${w}" नहीं, "${r}" बोलो`])}return""}
+function offReply(id,v,turn){const Q=TALKQ[id]||[],n=words(v).length;
+  if(n<3)return{reply:"Can you tell me a little more? Try a full sentence.",fix:"",stay:true};
+  const ack=["Nice!","I see.","That's interesting.","Great answer!","Okay, good.","Wonderful!"][turn%6];
+  const q=Q[turn];return{reply:q?ack+" "+q[0]:ack+" It was really nice talking to you! You can try another situation now.",fix:offFix(v)}}
 /* ================= capabilities ================= */
 let D=null,T=null,AI=null,noMic=false;
 const cl=window.claude;
@@ -768,7 +798,7 @@ function vPath(){
 }
 function bPath(){
   document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const l=LESSONS[+b.dataset.l],s=lessonState(l);
-    if(s==="lock"){toast(t("prev_first"));return}
+    if(s==="lock"){const nx=nextLesson(),el=nx&&document.querySelector(`[data-l="${nx.idx}"]`);toast(nx?L(["আগে এটা শেষ করো: ","Finish this first: ","पहले यह पूरा करो: "])+L(nx.n):t("prev_first"));if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.remove("pulse");void el.offsetWidth;el.classList.add("pulse")}return}
     if(s==="tomorrow"){toast(t("cap_toast",CFG.newcap));return}
     startLesson(l)});
   document.querySelector(".node.cur")?.scrollIntoView({block:"center"});
@@ -1015,7 +1045,6 @@ Reply only JSON: {"band": integer 1-5, "label": short ${explain()} label for the
 /* ================= talk (AI role-play) ================= */
 let TK=null;
 function vTalk(){
-  if(window.__STANDALONE)return `<h2 style="margin-top:6px">${esc(t("talk_t"))}</h2><div class="card"><p>${esc(L(["AI-র সাথে কথা বলা আর AI কোচ শুধু Claude অ্যাপের লিংকে চলে। এই লিংকে পাঠ, অনুশীলন, উচ্চারণ, লিগ আর ফ্লুয়েন্সি চেক — সব চলবে।","Talking with the AI and the AI coach work only in the Claude app link. Lessons, practice, pronunciation, the league and the fluency check all work here.","AI से बात और AI कोच सिर्फ़ Claude ऐप वाले लिंक में चलते हैं। इस लिंक में पाठ, अभ्यास, उच्चारण, लीग और फ्लुएंसी चेक सब चलेंगे।"]))}</p></div>`;
   if(!CFG.features.talk)return `<h2 style="margin-top:6px">${esc(t("talk_t"))}</h2><div class="card"><p>${esc(L(["এই অংশটা এখন বন্ধ রাখা আছে।","This section is switched off for now.","यह हिस्सा अभी बंद है।"]))}</p></div>`;
   if(!TK){const mine=TALKS.filter(x=>x.for.includes(S.persona)),rest=TALKS.filter(x=>!x.for.includes(S.persona));
     const tile=x=>`<button class="tile" data-t="${x.id}"><span class="ic" style="background:${x.c}">${ICON("chat")}</span><b>${esc(L(x.t))}</b><span class="sm mute en">"${esc(x.first.split(/[.!?]/)[0])}…"</span></button>`;
@@ -1027,26 +1056,29 @@ function vTalk(){
   <div class="card" style="position:sticky;bottom:calc(68px + env(safe-area-inset-bottom,0px));margin-bottom:0"><textarea id="tkIn" class="en" rows="2" placeholder="${esc(t("reply_ph"))}" style="min-height:60px"></textarea><div class="row" style="margin-top:8px"><button class="btn ghost s" id="tkMic">${ICON("mic")}${esc(t("say_btn"))}</button><button class="btn s" id="tkSend" ${TK.wait?"disabled":""}>${esc(t("send"))}</button><button class="btn ghost s" id="tkHint">${esc(t("hint"))}</button></div></div>`
 }
 function bTalk(){
-  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const x=TALKS.find(y=>y.id===b.dataset.t);TK={id:x.id,msgs:[{r:"ai",t:x.first}],xp:0,wait:false};render();if(S.autoplay)say(x.first)});
+  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const x=TALKS.find(y=>y.id===b.dataset.t);TK={id:x.id,msgs:[{r:"ai",t:x.first}],xp:0,wait:false,turn:0};render();if(S.autoplay)say(x.first)});
   if(!TK)return;
   document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say,.95));
   $("tkBack").onclick=()=>{TK=null;render()};
   $("chat").lastElementChild?.scrollIntoView({block:"center"});
   const ta=$("tkIn");
   $("tkMic").onclick=e=>{let txt="";mic(e.currentTarget,{p:x=>ta.value=(txt+" "+x).trim(),f:x=>{txt+=" "+x;ta.value=txt.trim()}})};
-  $("tkHint").onclick=async e=>{if(!AI){toast(t("ai_na"));return}const b=e.currentTarget;b.disabled=true;
+  $("tkHint").onclick=async e=>{if(!AI){const q=(TALKQ[TK.id]||[])[TK.turn-1];ta.value=q?q[1]:"Could you please say that again?";return}const b=e.currentTarget;b.disabled=true;
     try{const r=await AI.json(`In this English conversation, suggest ONE short, natural reply the learner (a ${LANGN[S.learn]} speaker, around B1) could say next.\n${TK.msgs.map(m=>(m.r==="ai"?"Partner: ":"Learner: ")+m.t).join("\n")}\nReply only JSON: {"en": string, "meaning": the meaning in ${explain()}}`,{modelTier:"default"});ta.value=String(r?.en||"");if(r?.meaning)toast(String(r.meaning))}catch(err){toast(t("no_help"))}b.disabled=false};
-  $("tkSend").onclick=async()=>{const v=ta.value.trim();if(!v)return;if(!AI){toast(t("ai_na_talk"));return}
+  $("tkSend").onclick=async()=>{const v=ta.value.trim();if(!v)return;
     const x=TALKS.find(y=>y.id===TK.id);TK.msgs.push({r:"me",t:v.slice(0,500)});TK.wait=true;render();
+    const done=r=>{if(r?.fix)TK.msgs.at(-1).fix=String(r.fix);TK.msgs.push({r:"ai",t:String(r?.reply||"Sorry, could you say that again?")});
+      TK.wait=false;TK.xp+=5;S.talkTurns=(S.talkTurns||0)+1;rec().talk=(rec().talk||0)+1;rec().steps.talk=1;addXP(5);render();if(S.autoplay)say(TK.msgs.at(-1).t)};
+    const offline=()=>{const r=offReply(TK.id,v,TK.turn);if(!r.stay)TK.turn++;setTimeout(()=>done(r),500)};
+    if(!AI){offline();return}
     try{const r=await AI.json(`You are role-playing as ${x.who}, talking with a ${LANGN[S.learn]} speaker from India who is practising spoken English (around B1).
 Stay in character. Reply in 1-2 short, simple, natural sentences and end with a question or prompt that keeps the conversation going.
 If the learner's LAST message has a clear grammar or word-choice mistake, give one short correction in simple ${explain()} (quote the wrong and right words); otherwise use an empty string. Never correct spelling or pronunciation.
 Conversation so far:
 ${TK.msgs.map(m=>(m.r==="ai"?"You: ":"Learner: ")+m.t).join("\n")}
 Reply only JSON: {"reply": string, "fix": string}`,{modelTier:"default",cache:false});
-      if(r?.fix)TK.msgs.at(-1).fix=String(r.fix);TK.msgs.push({r:"ai",t:String(r?.reply||"Sorry, could you say that again?")});
-      TK.wait=false;TK.xp+=5;S.talkTurns=(S.talkTurns||0)+1;rec().talk=(rec().talk||0)+1;rec().steps.talk=1;addXP(5);render();if(S.autoplay)say(TK.msgs.at(-1).t);
-    }catch(err){TK.msgs.pop();TK.wait=false;render();$("tkIn").value=v;toast(t(err?.code==="rate_limited"?"slow_send":"ai_resend"))}};
+      TK.turn++;done(r);
+    }catch(err){if(err?.code==="rate_limited"){TK.msgs.pop();TK.wait=false;render();$("tkIn").value=v;toast(t("slow_send"));return}offline()}};
 }
 
 /* ================= me ================= */
