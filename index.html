@@ -140,7 +140,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .foot.ok{background:var(--okbg);border-color:transparent}.foot.bad{background:var(--badbg);border-color:transparent}
 .fb{font:800 21px "Anek Bangla",sans-serif;margin-bottom:4px}.foot.ok .fb{color:var(--ok)}.foot.bad .fb{color:var(--bad)}
 .wd2{padding:1px 5px;border-radius:5px;margin:1px;display:inline-block}
-.wd2.y{background:var(--okbg);color:var(--ok)}.wd2.n{background:var(--badbg);color:var(--bad);text-decoration:line-through}
+.wd2.y{background:var(--okbg);color:var(--ok)}.wd2.n{background:var(--badbg);color:var(--bad);text-decoration:underline dotted;text-underline-offset:3px}
+.wd2.o{background:#fff3d6;color:#8a5a00}
+.wd2.x{background:var(--badbg);color:var(--bad);text-decoration:line-through}
 .tb{margin-top:12px;width:100%}
 .done{text-align:center;padding-top:24px}
 .big{font:800 64px/1 "Anek Bangla",sans-serif;color:var(--sunink)}
@@ -617,7 +619,7 @@ const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const weekStart=(s=today())=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d)};
 const NUM=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
-const words=s=>String(s).toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(Boolean).map(w=>/^\d+$/.test(w)&&+w<13?NUM[+w]:w);
+
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const $=id=>document.getElementById(id);
 const first1=s=>esc([...(String(s||"?").trim()||"?")][0].toUpperCase());
@@ -808,10 +810,12 @@ function render(){
   applyLook();head();
   if(!S.onboarded||!S.langSet||(ready&&!S.profDone&&location.hash!=="#admin")){openOnboard();return}
   route=location.hash.slice(1)||"home";
-  const V={home:[vHome,bHome],path:[vPath,bPath],practice:[vPractice,()=>{}],talk:[vTalk,bTalk],me:[vMe,bMe],settings:[vSettings,bSettings],speed:[vSpeed,bSpeed],sound:[vSound,bSound],bank:[vBank,bBank],chunks:[vChunks,bChunks],diary:[vDiary,bDiary],check:[vCheck,bCheck],results:[vResults,bResults],admin:[vAdmin,bAdmin],coach:[vCoach,bCoach],chat:[vChat,bChat],course:[vCourse,bCourse],cday:[vCday,bCday],review:[vReview,bReview],listen:[vLsn,bLsn]};
+  const V={home:[vHome,bHome],path:[vPath,bPath],practice:[vPractice,()=>{}],talk:[vTalk,bTalk],me:[vMe,bMe],settings:[vSettings,bSettings],speed:[vSpeed,bSpeed],sound:[vSound,bSound],bank:[vBank,bBank],chunks:[vChunks,bChunks],diary:[vDiary,bDiary],check:[vCheck,bCheck],results:[vResults,bResults],admin:[vAdmin,bAdmin],coach:[vCoach,bCoach],chat:[vChat,bChat],meet:[vMeet,bMeet],course:[vCourse,bCourse],cday:[vCday,bCday],review:[vReview,bReview],listen:[vLsn,bLsn]};
   if(!V[route]||((route==="results"||route==="admin")&&!owner))route="home";
+  if(!S.met&&ready&&!["admin","settings","results"].includes(route))route="meet";
+  if(S.met&&route==="meet")route="home";
   if(typeof stopPlay==="function")stopPlay();
-  document.body.classList.toggle("focus",route==="cday"||route==="review"||route==="chat");
+  document.body.classList.toggle("focus",route==="cday"||route==="review"||route==="chat"||route==="meet");
   const base=["course","cday","review","listen"].includes(route)?"path":SUB.includes(route)?"practice":(route==="results"||route==="settings"||route==="admin")?"me":(route==="coach"||route==="chat")?"talk":route;
   const due=chunkDue().length;
   $("tabs").innerHTML=TABS.map(([k,lab,ic])=>`<a href="#${k}" class="${k===base?"on":""}" ${k===base?'aria-current="page"':""}>${ICON(ic)}<span>${esc(t(lab))}</span>${k==="practice"&&due?`<span class="dot">${num(Math.min(due,99))}</span>`:""}</a>`).join("");
@@ -1833,7 +1837,7 @@ function csStart(i){
     ...d.d.map((_,j)=>({k:"line",i:j})),...shuffle(d.d.map((x,j)=>j).filter(j=>words(d.d[j][1]).length<=14)).slice(0,2).map(j=>({k:"dict",i:j})),...sq.map(j=>({k:"say",i:j})),...(d.f?[{k:"free"}]:[]),{k:"relisten"},{k:"done"}];
   CD={d:i,st:0,steps,xp:0,ok:0,ans:null,res:"",best:{},first:{}};location.hash="#cday";render()}
 const csCur=()=>CD&&CD.steps[CD.st];
-function csNextStep(){stopPlay();stopAll();CD.st=Math.min(CD.steps.length-1,CD.st+1);CD.ans=null;CD.res="";render();scrollTo(0,0)}
+function csNextStep(){stopPlay();stopAll();CD.st=Math.min(CD.steps.length-1,CD.st+1);CD.ans=null;CD.res="";CD.dtx="";render();scrollTo(0,0)}
 function csXP(n){CD.xp+=n;addXP(n)}
 function vCday(){
   if(!CD)return vCourse();
@@ -1884,8 +1888,8 @@ function vCday(){
     <div class="row"><button class="btn" id="cdMic">${ICON("mic")}${esc(L(["বলা শুরু করো","Start speaking","बोलना शुरू करो"]))}</button></div><div id="cdOut" style="margin-top:12px">${CD.res}</div>${nextBtn()}`}
   if(s.k==="done"){const lv=csState().lis[CD.d]||0;b=`<div class="card done" style="text-align:center"><div class="masw">${MAS((CD.sc?.stars||0)>=3?"cheer":"wow")}</div><h2>${esc(L(["দিন ","Day ","दिन "]))}${num(CD.d+1)} ${esc(L(["শেষ!","done!","पूरा!"]))}</h2>
     <p>${esc(L([`আজ শিখলে: ${COURSE[CD.d].w.length}টা শব্দ, ৫টা ফ্রেজ, ৬টা বাক্য।`,`Today: ${COURSE[CD.d].w.length} words, 5 phrases, 6 sentences.`,`आज सीखा: ${COURSE[CD.d].w.length} शब्द, 5 फ़्रेज़, 6 वाक्य।`]))}</p><p class="sm mute">${esc(L(["কাল এগুলো রিভিশনে আবার আসবে — তখনই আসল মনে রাখা শুরু।","They come back in review tomorrow — that's when they really stick.","कल ये रिवीज़न में लौटेंगे — तभी असली याद बनती है।"]))}</p>
-    ${(()=>{const sc=CD.sc||{stars:1,ok:0,n:0};return `<p class="en" style="font-size:40px;color:var(--sunink);margin:6px 0;letter-spacing:4px">${starTxt(sc.stars)}</p><p class="sm">${esc(L([`${sc.ok}/${sc.n} ঠিক`,`${sc.ok}/${sc.n} correct`,`${sc.ok}/${sc.n} सही`]))}</p>
-    ${sc.stars>=3?(CD.d+1<COURSE.length?`<p><span class="badge g">${esc(L(["দিন ","Day ","दिन "]))}${num(CD.d+2)} ${esc(L(["খুলে গেছে!","is unlocked!","खुल गया!"]))}</span></p>`:""):`<p style="color:var(--bad);font-weight:600">${esc(L(["৩ তারা পেলে পরের দিন খুলবে। আবার চেষ্টা করো — এবার আরও সহজ লাগবে।","Get 3 stars to open the next day. Try again — it'll feel easier now.","3 तारे लाओ तो अगला दिन खुलेगा। फिर कोशिश करो — अब आसान लगेगा।"]))}</p>`}`})()}
+    ${(()=>{const sc=CD.sc||{stars:1,ok:0,n:0};return `<p class="en" style="font-size:40px;color:var(--sunink);margin:6px 0;letter-spacing:4px">${starTxt(sc.stars)}</p><p class="sm">${esc(L([`${sc.ok}/${sc.n} ঠিক`,`${sc.ok}/${sc.n} correct`,`${sc.ok}/${sc.n} सही`]))}</p>${sc.bonus?`<p><span class="badge" style="background:#fff3d6;color:#8a5a00">⭐ ${esc(L(["বোনাস তারা — হাল ছাড়োনি বলে!","Bonus star — for not giving up!","बोनस तारा — हार नहीं मानी इसलिए!"]))}</span></p>`:""}
+    ${sc.stars>=3?(CD.d+1<COURSE.length?`<p><span class="badge g">${esc(L(["দিন ","Day ","दिन "]))}${num(CD.d+2)} ${esc(L(["খুলে গেছে!","is unlocked!","खुल गया!"]))}</span></p>`:""):`<p style="color:var(--bad);font-weight:600">${esc(L(["৩ তারা পেলে পরের দিন খুলবে। আবার চেষ্টা করো — প্রতিবার চেষ্টায় অন্তত ১টা বোনাস তারা পাবে।","Get 3 stars to open the next day. Try again — every retry earns at least 1 bonus star.","3 तारे लाओ तो अगला दिन खुलेगा। फिर कोशिश करो — हर बार कम से कम 1 बोनस तारा मिलेगा।"]))}</p>`}`})()}
     ${lv?`<p>${esc(L(["বোঝার মাত্রা: ","Understanding: ","समझ: "]))}${"●".repeat(lv)}${"○".repeat(3-lv)}</p>`:""}<p class="en" style="font-size:22px"><b>+${num(CD.xp)} XP</b></p></div>
     ${(CD.sc?.stars||0)<3?`<button class="btn full" id="cdRetry" style="margin-bottom:10px">${esc(L(["আবার করো","Try again","फिर करो"]))}</button>`:CD.d+1<COURSE.length?`<button class="btn full" id="cdNextDay" style="margin-bottom:10px">${esc(L(["পরের দিন শুরু করো","Start the next day","अगला दिन शुरू करो"]))} · ${num(CD.d+2)}</button>`:""}
     <div class="row" style="flex-wrap:nowrap"><a class="btn ghost" style="flex:1" href="#course">${esc(L(["কোর্স","Course","कोर्स"]))}</a><a class="btn ghost" style="flex:1" href="#home">${esc(L(["হোম","Home","होम"]))}</a></div>`}
@@ -1910,7 +1914,7 @@ function bCday(){
   document.querySelectorAll("[data-pm]").forEach(x=>x.onclick=()=>{const p=d.p[+x.dataset.pm];rep(x,p[0],$("pr"+x.dataset.pm))});
   if(s.k==="line"&&!CD.res)setTimeout(()=>{if(csCur()===s&&!CD.res)say(d.d[s.i][1])},350);
   if(s.k==="dict"){const x=d.d[s.i];$("dcHear").onclick=()=>say(x[1]);$("dcSlow").onclick=()=>say(x[1],.7);if(CD.ans===null&&CD.autoSt!==CD.st){CD.autoSt=CD.st;setTimeout(()=>{if(csCur()===s)say(x[1])},350)}
-    $("dcChk")&&($("dcChk").onclick=()=>{const tx=$("dcIn").value.trim();if(!tx){toast(L(["আগে লেখো","Type first","पहले लिखो"]));return}CD.dtx=tx;const r=score(x[1],tx),ok=r.pct>=70;CD.ans=1;CD.best[CD.st]=r.pct;CD.res=`<p><span class="badge ${ok?"g":"r"}">${esc(t("matched",r.pct))}</span></p><p class="en">${r.html}</p><p class="en"><b>${esc(x[1])}</b></p>`;if(ok){sfx("ok");csXP(3)}else sfx("bad");render();say(x[1],.9)})}
+    $("dcChk")&&($("dcChk").onclick=()=>{const tx=$("dcIn").value.trim();if(!tx){toast(L(["আগে লেখো","Type first","पहले लिखो"]));return}CD.dtx=tx;const r=score(x[1],tx,"dict"),ok=r.pct>=70;CD.ans=1;CD.best[CD.st]=r.pct;CD.res=`<p><span class="badge ${ok?"g":"r"}">${esc(t("matched",r.pct))}</span></p><p class="en">${r.html}</p><p class="en"><b>${esc(x[1])}</b></p>`;if(ok){sfx("ok");csXP(3)}else sfx("bad");render();say(x[1],.9)})}
   if(s.k==="free"){$("cdMic").onclick=e=>{let txt="",t0=Date.now();const out=$("cdOut"),f=d.f,mn=FREEMIN[lvOf(CD.d)];out.innerHTML=`<p class="sm mute">${esc(t("listening"))}</p>`;stopPlay();
     mic(e.currentTarget,{p:v=>out.innerHTML=`<p class="en">${esc((txt+" "+v).trim())}</p>`,f:v=>txt+=" "+v,end:async()=>{const tx=txt.trim(),ws=words(tx),sec=Math.max(5,(Date.now()-t0)/1000),wpm=Math.round(ws.length/(sec/60)),fill=(tx.match(/\b(um+|uh+|er+|hmm+)\b/gi)||[]).length;
       if(!ws.length){out.innerHTML=`<p class="sm mute">${esc(t("nothing_heard"))}</p>`;return}
@@ -1932,7 +1936,9 @@ function bCday(){
 function csScore(){let ok=0,n=0;CD.steps.forEach((x,j)=>{if(x.k==="gist"||x.k==="wq"){n++;if(CD.first[j])ok++}else if(x.k==="dict"||x.k==="pron"){n++;if((CD.best[j]||0)>=70)ok++}else if(x.k==="free"){n++;if((CD.best[j]||0)>=100)ok++}else if(x.k==="line"||x.k==="say"){n++;if((CD.best[j]||0)>=60&&!(CD.peek&&CD.peek[j]))ok++}});const pct=n?ok/n:0;return{ok,n,stars:pct>=.85?3:pct>=.6?2:1}}
 function csFinish(){
   const i=CD.d,first=!csDone(i),cs=csState(),sc=csScore();CD.sc=sc;cs.wk=cs.wk||{};
-  CD.steps.forEach((x,j)=>{if(!["gist","wq","pron","line","dict","say","free"].includes(x.k))return;const okj=x.k==="gist"||x.k==="wq"?!!CD.first[j]:x.k==="free"?(CD.best[j]||0)>=100:(CD.best[j]||0)>=(x.k==="line"||x.k==="say"?60:70);const a=cs.wk[x.k]||[0,0];cs.wk[x.k]=[a[0]+(okj?1:0),a[1]+1]});cs.st[i]=Math.max(cs.st[i]||0,sc.stars);cs.done[i]=cs.done[i]||today();S.rv=S.rv||{};
+  CD.steps.forEach((x,j)=>{if(!["gist","wq","pron","line","dict","say","free"].includes(x.k))return;const okj=x.k==="gist"||x.k==="wq"?!!CD.first[j]:x.k==="free"?(CD.best[j]||0)>=100:(CD.best[j]||0)>=(x.k==="line"||x.k==="say"?60:70);const a=cs.wk[x.k]||[0,0];cs.wk[x.k]=[a[0]+(okj?1:0),a[1]+1]});
+  const prev=cs.st[i]||0;sc.bonus=false;if(!first&&sc.stars<3&&prev<3&&sc.n&&sc.ok/sc.n>=.25){const b=Math.min(3,prev+1);if(b>sc.stars){sc.stars=b;sc.bonus=true}}
+  cs.st[i]=Math.max(prev,sc.stars);cs.done[i]=cs.done[i]||today();S.rv=S.rv||{};
   if(first){const nd=addD(today(),1);COURSE[i].w.forEach((_,j)=>S.rv[`${i}:w:${j}`]??={box:0,due:nd});COURSE[i].p.forEach((_,j)=>S.rv[`${i}:p:${j}`]??={box:0,due:nd});COURSE[i].d.forEach((_,j)=>S.rv[`${i}:s:${j}`]??={box:0,due:nd});rec().newC=(rec().newC||0)+1}
   rec().steps.course=1;csXP(first?25:8);save()
 }
@@ -1995,6 +2001,51 @@ function bLsn(){
 }
 
 
+
+/* ================= first meeting with coach Boli ================= */
+const MEETQ=[
+ {k:"why",q:["ইংরেজি বলতে চাও কেন? (একাধিক বাছতে পারো)","Why do you want to speak English? (pick any)","अंग्रेज़ी क्यों बोलना चाहते हो? (कई चुन सकते हो)"],o:[["job",["চাকরি / ইন্টারভিউ","Job / interviews","नौकरी / इंटरव्यू"]],["office",["অফিসে কথা বলা","Talking at work","ऑफिस में बात"]],["conf",["আত্মবিশ্বাস","Confidence","आत्मविश्वास"]],["travel",["বিদেশ / ভ্রমণ","Travel / abroad","विदेश / यात्रा"]],["study",["পড়াশোনা","Studies","पढ़ाई"]],["kids",["বাচ্চাকে পড়ানো","Helping my kids","बच्चों को पढ़ाना"]]]},
+ {k:"likes",q:["অবসরে কী ভালো লাগে?","What do you enjoy in free time?","ख़ाली समय में क्या पसंद है?"],o:[["cricket",["ক্রিকেট / খেলা","Cricket / sports","क्रिकेट / खेल"]],["movies",["সিনেমা / গান","Movies / music","फ़िल्म / गाने"]],["food",["রান্না / খাওয়া","Cooking / food","खाना बनाना / खाना"]],["travel",["ঘুরতে যাওয়া","Going out / trips","घूमना"]],["tech",["মোবাইল / টেক","Phones / tech","मोबाइल / टेक"]],["books",["বই / গল্প","Books / stories","किताबें / कहानियाँ"]]]},
+ {k:"hard",q:["ইংরেজি বলতে সবচেয়ে কঠিন কী লাগে?","What feels hardest when speaking English?","अंग्रेज़ी बोलने में सबसे मुश्किल क्या लगता है?"],o:[["fear",["ভয় / লজ্জা লাগে","Fear / shyness","डर / झिझक"]],["words",["শব্দ মনে পড়ে না","Can't find words","शब्द याद नहीं आते"]],["grammar",["গ্রামার","Grammar","ग्रामर"]],["listen",["শুনে বোঝা","Understanding people","सुनकर समझना"]],["pron",["উচ্চারণ","Pronunciation","उच्चारण"]]]}];
+let MT={i:0,a:{why:[],likes:[],hard:[]},reply:"",busy:false};
+const meetLine=()=>{const n=(S.nick||"").split(/\s+/)[0]||"Rahul",pj={student:"I'm a student.",job:"I'm looking for a job.",work:"I work in an office.",biz:"I run my own business.",home:"I take care of my home and family."}[S.persona]||"I'm learning English.";return `Hi, I'm ${n}. ${pj} I want to speak English with confidence.`};
+function meetRule(){const h=MT.a.hard[0],tip={fear:["ভয় পাওয়া একদম স্বাভাবিক। এখানে কেউ বিচার করবে না — ভুল করাই শেখার রাস্তা।","Feeling shy is normal. No one judges you here — mistakes are how you learn.","डर लगना बिल्कुल सामान्य है। यहाँ कोई जज नहीं करेगा — ग़लती ही सीखने का रास्ता है।"],words:["শব্দ মনে না পড়াটা রোজ শোনা আর বলার অভ্যাসেই কাটবে — আমরা রোজ ৫–৬টা কাজের শব্দ শিখব।","Finding words gets easy with daily listening and speaking — we'll learn 5–6 useful words a day.","शब्द याद न आना रोज़ सुनने-बोलने से ठीक होगा — हम रोज़ 5–6 काम के शब्द सीखेंगे।"],grammar:["গ্রামার মুখস্থ নয় — আমরা পুরো বাক্য শুনে, বলে শিখব। গ্রামার নিজে থেকেই বসে যাবে।","No grammar rules to memorise — we learn whole sentences by hearing and saying them.","ग्रामर रटना नहीं — पूरे वाक्य सुनकर और बोलकर सीखेंगे।"],listen:["রোজ টানা শোনার অভ্যাসে কান তৈরি হবে — প্রথম ক'দিন কঠিন লাগবে, তারপর সহজ।","Daily listening trains your ear — hard for a few days, then easy.","रोज़ सुनने से कान तैयार होंगे — कुछ दिन मुश्किल, फिर आसान।"],pron:["রোজ ২ মিনিটের উচ্চারণ অনুশীলন আছে — আস্তে আস্তে পরিষ্কার হবে।","There's a 2-minute pronunciation drill every day — you'll get clearer step by step.","रोज़ 2 मिनट का उच्चारण अभ्यास है — धीरे-धीरे साफ़ होगा।"]}[h]||["রোজ ২০ মিনিট দিলেই হবে — বাকিটা আমি সামলাব।","Just give 20 minutes a day — I'll handle the rest.","रोज़ 20 मिनट दो — बाक़ी मैं संभाल लूँगा।"];
+  return L([`দারুণ ${S.nick||""}! তোমাকে চিনে ভালো লাগল। ${tip[0]} চলো, প্রথম ইংরেজি বাক্যটা একসঙ্গে বলি।`,`Great, ${S.nick||""}! Lovely to meet you. ${tip[1]} Let's say your first English line together.`,`बढ़िया ${S.nick||""}! तुमसे मिलकर अच्छा लगा। ${tip[2]} चलो, पहला अंग्रेज़ी वाक्य साथ में बोलें।`])}
+function vMeet(){
+  const head=`<div class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start;margin-top:8px">${MAS(MT.i>=4?"cheer":"happy","mas cm")}<div class="lsb" style="flex:1;margin:0">`;
+  if(MT.i===0)return `${head}<b>${esc(L([`নমস্কার ${S.nick||""}! 👋`,`Hello ${S.nick||""}! 👋`,`नमस्ते ${S.nick||""}! 👋`]))}</b><br>${esc(L(["আমি বলি — তোমার ইংরেজি কোচ। আজ থেকে রোজ তোমার পাশে থাকব: কী শিখবে ঠিক করে দেব, ভুল হলে আলতো করে শুধরে দেব, আর মন খারাপ হলে উৎসাহ দেব।","I'm Boli — your English coach. From today I'm with you every day: I'll plan what to learn, gently fix mistakes and cheer you on.","मैं बोली — तुम्हारा अंग्रेज़ी कोच। आज से रोज़ तुम्हारे साथ: क्या सीखना है तय करूँगा, ग़लती प्यार से सुधारूँगा और हौसला दूँगा।"]))}</div></div>
+   <div class="card" style="margin-top:14px"><h3>${esc(L(["এখানে কীভাবে শিখবে","How it works","यहाँ कैसे सीखोगे"]))}</h3>
+    <p>🎧 ${esc(L(["রোজ ২০ মিনিটের ক্লাস — শোনো, বোঝো, বলো।","A 20-minute class daily — listen, understand, speak.","रोज़ 20 मिनट की क्लास — सुनो, समझो, बोलो।"]))}</p>
+    <p>⭐ ${esc(L(["৩ তারা পেলে পরের দিন খোলে। না পারলে চিন্তা নেই — প্রতিবার চেষ্টায় বোনাস তারা।","3 stars open the next day. Don't worry — every retry earns a bonus star.","3 तारे मिलें तो अगला दिन खुलता है। चिंता नहीं — हर कोशिश पर बोनस तारा।"]))}</p>
+    <p>💬 ${esc(L(["প্রতি সপ্তাহে একজন কথা বলার সঙ্গী — অ্যাপেই চ্যাট।","A speaking partner every week — chat right in the app.","हर हफ़्ते एक बातचीत साथी — ऐप में ही चैट।"]))}</p>
+    <p style="margin:0">🤖 ${esc(L(["যেকোনো প্রশ্ন? 'কোচকে জিজ্ঞেস করো' — আমি ২৪ ঘণ্টা আছি।","Any question? 'Ask the coach' — I'm here 24 hours.","कोई सवाल? 'कोच से पूछो' — मैं 24 घंटे हूँ।"]))}</p></div>
+   <button class="btn full" id="mtGo">${esc(L(["চলো পরিচয় হই","Let's get to know each other","चलो जान-पहचान करें"]))}</button>`;
+  if(MT.i<=3){const Q=MEETQ[MT.i-1],sel=MT.a[Q.k];return `<div class="pbar" style="margin-top:8px"><i style="width:${Math.round(MT.i/3*100)}%"></i></div>${head}${esc(L(Q.q))}</div></div>
+   <div class="chips" style="margin-top:14px">${Q.o.map(([k,n])=>`<button class="pick ${sel.includes(k)?"on":""}" data-mo="${k}" aria-pressed="${sel.includes(k)}">${esc(L(n))}</button>`).join("")}</div>
+   <button class="btn full" id="mtNext" style="margin-top:16px" ${sel.length?"":"disabled"}>${esc(L(["এগিয়ে চলো","Continue","आगे बढ़ो"]))}</button>`}
+  const line=meetLine();
+  return `${head}${MT.busy?`<span class="mute">${esc(L(["বলি ভাবছে…","Boli is thinking…","बोली सोच रहा है…"]))}</span>`:esc(MT.reply||meetRule())}</div></div>
+   <div class="card" style="margin-top:14px"><p class="kind">${esc(L(["তোমার প্রথম ইংরেজি পরিচয়","Your first English introduction","तुम्हारा पहला अंग्रेज़ी परिचय"]))}</p>
+    <div class="say"><button class="spk" id="mtSpk" aria-label="${esc(t("hear"))}">${ICON("spk")}</button><span class="en" style="font-size:19px">${esc(line)}</span></div>
+    <div class="row" style="margin-top:12px"><button class="btn s" id="mtMic">${ICON("mic")} ${esc(L(["এবার তুমি বলো","Now you say it","अब तुम बोलो"]))}</button></div><div id="mtOut" style="margin-top:8px"></div></div>
+   <button class="btn full" id="mtDone">${esc(L(["আজকের ক্লাস শুরু করো","Start today's class","आज की क्लास शुरू करो"]))}</button>
+   <button class="btn ghost full" id="mtHome" style="margin-top:10px">${esc(L(["হোমে যাও","Go to home","होम पर जाओ"]))}</button>`}
+async function meetAI(){if(!AI)return;MT.busy=true;render();
+  try{const r=await AI.json(`You are "Boli", a warm, fun English-speaking coach for ${S.learn==="hi"?"Hindi":"Bengali"} speakers in India. You just met a new learner. Write a short, friendly reply in ${L(["Bengali","English","Hindi"])} (max 3 short sentences): welcome them by name, connect their reason and hobbies to how English will help (one specific, exciting example), reassure them about what feels hard, and end by inviting them to say their first English line. No lists. Learner: name ${S.nick||"friend"}; they are: ${S.persona}; reasons: ${MT.a.why.join(", ")}; enjoys: ${MT.a.likes.join(", ")}; hardest: ${MT.a.hard.join(", ")}. Reply only JSON: {"msg": string}`,{modelTier:"default",cache:false});
+    if(r&&r.msg)MT.reply=String(r.msg).slice(0,500)}catch(e){}
+  MT.busy=false;if(route==="meet")render()}
+function bMeet(){
+  $("mtGo")&&($("mtGo").onclick=()=>{MT.i=1;render();scrollTo(0,0)});
+  document.querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>{const Q=MEETQ[MT.i-1],a=MT.a[Q.k],k=b.dataset.mo;MT.a[Q.k]=a.includes(k)?a.filter(x=>x!==k):[...a,k];render()});
+  $("mtNext")&&($("mtNext").onclick=()=>{MT.i++;S.about={...MT.a};save();if(MT.i===4)meetAI();else render();scrollTo(0,0)});
+  $("mtSpk")&&($("mtSpk").onclick=()=>say(meetLine()));
+  $("mtMic")&&($("mtMic").onclick=e=>{let txt="";const out=$("mtOut");mic(e.currentTarget,{p:v=>out.innerHTML=`<p class="en mute">${esc((txt+" "+v).trim())}</p>`,f:v=>txt+=" "+v,end:()=>{if(!txt.trim()){out.textContent=t("nothing_heard");return}const r=score(meetLine(),txt);
+    out.innerHTML=`<p><span class="badge ${r.pct>=60?"g":"r"}">${esc(t("matched",r.pct))}</span></p><p class="en">${r.html}</p><p>${esc(r.pct>=60?L(["দারুণ! তুমি প্রথম ইংরেজি পরিচয় দিয়ে ফেললে 🎉","Brilliant! You just gave your first English introduction 🎉","शानदार! तुमने पहला अंग्रेज़ी परिचय दे दिया 🎉"]):L(["ভালো চেষ্টা! আর একবার শুনে বলো — প্রতিবার আরও ভালো হবে।","Good try! Listen once more and say it again — it gets better every time.","अच्छी कोशिश! एक बार और सुनकर बोलो — हर बार बेहतर होगा।"]))}</p>`;if(r.pct>=60){sfx("win");confetti();addXP(10)}else sfx("bad")}})});
+  const fin=to=>{S.met=1;S.about={...MT.a};save();if(to==="class"){CD=null;csStart(Math.max(0,csNext()))}else{location.hash="#home";render()}};
+  $("mtDone")&&($("mtDone").onclick=()=>fin("class"));$("mtHome")&&($("mtHome").onclick=()=>fin("home"));
+  if(MT.i===0&&!MT.said){MT.said=1;setTimeout(()=>{if(route==="meet"&&S.autoplay)say(L(["Hello! I'm Boli, your English coach.","Hello! I'm Boli, your English coach.","Hello! I'm Boli, your English coach."]))},500)}
+}
+
 /* ================= AI coach "Boli" ================= */
 const ageOf=d=>d?Math.floor((Date.now()-new Date(d+"T00:00:00").getTime())/31557600000):null;
 function csWeak(){const w=csState().wk||{};const lab={gist:L(["শুনে বোঝা","listening","सुनकर समझना"]),wq:L(["শব্দের মানে","word meanings","शब्दों के मतलब"]),pron:L(["উচ্চারণ","pronunciation","उच्चारण"]),line:L(["নকল করে বলা","repeating","दोहराना"]),dict:L(["শুনে লেখা","listen & write","सुनकर लिखना"]),say:L(["বাংলা দেখে ইংরেজি","saying it in English","अंग्रेज़ी में बोलना"]),free:L(["নিজে থেকে বলা","free speaking","ख़ुद से बोलना"])};
@@ -2009,9 +2060,9 @@ function coachRule(){const nm=S.nick||"",st=streak?.()??0,gap=gapDays(),nx=csNex
 async function coachAI(){if(!AI||!S.onboarded)return;const c=S.coach||{};if(c.d===today()&&c.msg&&c.ui===S.ui)return;
   const nx=csNext(),wk=csWeak(),last=Object.entries(csState().st||{}).slice(-3).map(([d,v])=>`day ${+d+1}: ${v} stars`).join(", ");
   try{const r=await AI.json(`You are "Boli", a warm, upbeat English-speaking coach inside an app for ${S.learn==="hi"?"Hindi":"Bengali"} speakers in India. Write today's short personal message for the learner in ${L(["Bengali","English","Hindi"])} (2 short sentences, friendly, specific, never shaming), then pick ONE next action.
-Learner: name ${S.nick||"friend"}; persona ${S.persona||"-"}; streak ${typeof streak==="function"?streak():0} days; days since last practice ${gapDays()}; course day next ${nx+1} of ${COURSE.length}; recent results ${last||"none yet"}; weakest skill ${wk?wk.k+" "+wk.pct+"%":"unknown"}; practised today ${active(today())?"yes":"no"}; local hour ${new Date().getHours()}.
+Learner: name ${S.nick||"friend"}; persona ${S.persona||"-"}; wants English for ${(S.about?.why||[]).join("/")||"-"}; enjoys ${(S.about?.likes||[]).join("/")||"-"}; finds hardest ${(S.about?.hard||[]).join("/")||"-"}; recent coach messages (do NOT repeat their idea or wording; vary tone — a fun fact, a tiny challenge, a hobby-based example, praise): ${(S.coachH||[]).slice(-4).join(" || ")||"none"}; streak ${typeof streak==="function"?streak():0} days; days since last practice ${gapDays()}; course day next ${nx+1} of ${COURSE.length}; recent results ${last||"none yet"}; weakest skill ${wk?wk.k+" "+wk.pct+"%":"unknown"}; practised today ${active(today())?"yes":"no"}; local hour ${new Date().getHours()}.
 Reply only JSON: {"msg": string, "act": one of "class","review","listen","talk","pron","check"}`,{modelTier:"default",cache:false});
-    if(r&&r.msg){S.coach={d:today(),ui:S.ui,msg:String(r.msg).slice(0,400),act:String(r.act||"class")};save();if((location.hash||"#home")==="#home")render()}}catch(e){}}
+    if(r&&r.msg){S.coach={d:today(),ui:S.ui,msg:String(r.msg).slice(0,400),act:String(r.act||"class")};S.coachH=[...(S.coachH||[]),S.coach.msg.slice(0,160)].slice(-6);save();if((location.hash||"#home")==="#home")render()}}catch(e){}}
 function coachCard(){if(!S.onboarded)return"";const c=S.coach&&S.coach.d===today()&&S.coach.msg&&S.coach.ui===S.ui?S.coach:coachRule();
   const actL={class:L(["আজকের ক্লাস","Today's class","आज की क्लास"]),review:L(["রিভিশন","Review","रिवीज़न"]),listen:L(["টানা শোনো","Listen","सुनो"]),talk:L(["AI-র সঙ্গে কথা","Talk with AI","AI से बात"]),pron:L(["উচ্চারণ","Pronunciation","उच्चारण"]),check:L(["ফ্লুয়েন্সি চেক","Fluency check","फ़्लुएंसी चेक"])};
   return `<div class="card coachc"><div class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start">${MAS("happy","mas cm")}<div style="flex:1"><p class="kind">${esc(L(["তোমার কোচ বলি","Your coach Boli","तुम्हारा कोच बोली"]))}</p><p style="margin:4px 0 10px">${esc(c.msg)}</p>
@@ -2033,7 +2084,7 @@ function bCoach(){
   const send=async q=>{q=String(q||"").trim();if(!q||CH.wait)return;CH.msgs.push({r:"me",t:q.slice(0,600)});CH.wait=true;render();
     if(!AI){CH.wait=false;CH.msgs.push({r:"ai",t:L(["এই মুহূর্তে AI চালু নেই। ততক্ষণ কোর্সের ক্লাস আর রিভিশন চালিয়ে যাও — রোজের অনুশীলনই আসল!","AI isn't available right now. Keep going with your class and review — daily practice is what matters!","अभी AI चालू नहीं है। तब तक क्लास और रिवीज़न जारी रखो — रोज़ का अभ्यास ही असली है!"])});render();return}
     const hist=CH.msgs.slice(-8).map(m=>(m.r==="me"?"Learner: ":"Coach: ")+m.t).join("\n");
-    try{const r=await AI.json(`You are "Boli", a warm, encouraging, expert spoken-English coach for ${S.learn==="hi"?"Hindi":"Bengali"} speakers in India (learner's name: ${S.nick||"friend"}). Answer in ${L(["Bengali","English","Hindi"])} using simple words, short paragraphs and concrete English examples. Correct gently. Always end with one small encouraging line. If they ask how to say something, give the most natural everyday English sentence. Stay on learning English, confidence and communication; for anything unsafe or unrelated, kindly steer back.
+    try{const r=await AI.json(`You are "Boli", a warm, encouraging, expert spoken-English coach for ${S.learn==="hi"?"Hindi":"Bengali"} speakers in India (learner's name: ${S.nick||"friend"}; they are ${S.persona||"-"}; want English for ${(S.about?.why||[]).join("/")||"-"}; enjoy ${(S.about?.likes||[]).join("/")||"-"} — use these for relatable examples; keep it lively, never dry). Answer in ${L(["Bengali","English","Hindi"])} using simple words, short paragraphs and concrete English examples. Correct gently. Always end with one small encouraging line. If they ask how to say something, give the most natural everyday English sentence. Stay on learning English, confidence and communication; for anything unsafe or unrelated, kindly steer back.
 Conversation so far:
 ${hist}
 Reply only JSON: {"reply": string (max 120 words, may use **bold**), "en": the single most useful English sentence from your answer for the learner to hear and repeat, or ""}`,{modelTier:"default",cache:false});
@@ -2147,7 +2198,58 @@ function buildCards(l){
 }
 function startLesson(l){if(!l)return;LP={l,cards:buildCards(l),i:0,right:0,graded:0,xp:0,t0:Date.now(),quit:0};drawCard()}
 function closeLesson(){stopAll();quiet();$("ov").hidden=true;$("ov").innerHTML="";LP=null;render()}
-function score(target,said){const tw=words(target),sw=words(said),bag={};sw.forEach(w=>bag[w]=(bag[w]||0)+1);let hit=0;const out=tw.map(w=>{if(bag[w]){bag[w]--;hit++;return`<span class="wd2 y">${esc(w)}</span>`}return`<span class="wd2 n">${esc(w)}</span>`});return{pct:Math.round(hit/Math.max(1,tw.length)*100),html:out.join(" ")}}
+/* ---- answer checking: contractions, numbers, UK/US spelling, homophones (speech), order-aware ---- */
+const CONTR={"won't":"will not","can't":"can not","cannot":"can not","shan't":"shall not","ain't":"is not","let's":"let us","y'all":"you all","o'clock":"oclock","ma'am":"madam"};
+const NOAPO={im:"i am",dont:"do not",doesnt:"does not",didnt:"did not",cant:"can not",couldnt:"could not",shouldnt:"should not",wouldnt:"would not",isnt:"is not",arent:"are not",wasnt:"was not",werent:"were not",havent:"have not",hasnt:"has not",hadnt:"had not",mustnt:"must not",neednt:"need not",ive:"i have",youve:"you have",weve:"we have",theyve:"they have",youre:"you are",theyre:"they are",whats:"what is",thats:"that is",lets:"let us",wanna:"want to",gonna:"going to",gotta:"got to",oclock:"oclock"};
+const SBASE=new Set(["it","he","she","that","what","where","who","how","there","here","this","when","why","everything","nothing","everyone","someone","somebody","nobody","everybody","something","anything","name"]);
+const UKUS={favourite:"favorite",favourites:"favorites",colour:"color",colours:"colors",neighbour:"neighbor",neighbours:"neighbors",centre:"center",theatre:"theater",metre:"meter",litre:"liter",organise:"organize",organised:"organized",realise:"realize",realised:"realized",apologise:"apologize",travelling:"traveling",travelled:"traveled",cancelled:"canceled",programme:"program",behaviour:"behavior",honour:"honor",labour:"labor",flavour:"flavor",humour:"humor",jewellery:"jewelry",cheque:"check",grey:"gray",okay:"ok",alright:"all right",mum:"mom",practise:"practice",practised:"practiced",licence:"license",defence:"defense",analyse:"analyze",catalogue:"catalog",tyre:"tire",aeroplane:"airplane",per:"per",percent:"%"};
+const NW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100,thousand:1000,first:"1st",second:"2nd",third:"3rd",fourth:"4th",fifth:"5th",sixth:"6th",seventh:"7th",eighth:"8th",ninth:"9th",tenth:"10th"};
+function normWord(w){
+  w=String(w).toLowerCase().replace(/[’‘`´]/g,"'").replace(/^[^a-z0-9%$]+|[^a-z0-9%]+$/g,"");
+  if(!w)return[];
+  if(/[-–—:\/]/.test(w)&&!/^\d+:\d+$/.test(w))return w.split(/[-–—:\/]+/).flatMap(normWord);
+  if(/^\d+:\d+$/.test(w)){const[h,m]=w.split(":");return[...normWord(h),...(m==="00"?[]:normWord(String(+m)))]}
+  if(/^\d{1,3}(,\d{3})+$/.test(w))w=w.replace(/,/g,"");
+  if(CONTR[w])return CONTR[w].split(" ");
+  let m;
+  if((m=w.match(/^(.+)n't$/)))return[...normWord(m[1]),"not"];
+  if((m=w.match(/^(.+)'(m|re|ve|ll|d)$/)))return[...normWord(m[1]),{m:"am",re:"are",ve:"have",ll:"will",d:"'d"}[m[2]]];
+  if((m=w.match(/^(.+)'s$/)))return SBASE.has(m[1])?[m[1],"'s"]:[m[1]+"s"];
+  if((m=w.match(/^(.+)s'$/)))return[m[1]+"s"];
+  if(w==="its")return["it","'s"];
+  w=w.replace(/'/g,"");
+  if(NOAPO[w])return NOAPO[w].split(" ");
+  if(UKUS[w])return UKUS[w].split(" ");
+  if(w in NW)return[String(NW[w])];
+  if(/^\d+$/.test(w)){const n=+w;if(n>20&&n<100&&n%10)return[String(n-n%10),String(n%10)];return[String(n)]}
+  if((m=w.match(/^(\d+)(st|nd|rd|th)$/)))return[m[1]+({1:"st",2:"nd",3:"rd"}[m[1]]&&!/1\d$/.test(m[1])?({1:"st",2:"nd",3:"rd"}[m[1].slice(-1)]||"th"):"th")];
+  if(w==="%")return["%"];
+  return[w];
+}
+const tokEq=(a,b)=>a===b||(a==="'d"&&(b==="would"||b==="had"))||(b==="'d"&&(a==="would"||a==="had"))||(a==="'s"&&(b==="is"||b==="has"))||(b==="'s"&&(a==="is"||a==="has"));
+const HOMO={};[["there","their","they're","theyre"],["your","you're","youre"],["to","too"],["for","four"],["know","no"],["right","write"],["here","hear"],["by","buy","bye"],["where","wear"],["weather","whether"],["son","sun"],["meet","meat"],["see","sea"],["won","one"],["ate","eight"],["week","weak"],["our","hour"],["its","it's"],["whose","who's"],["peace","piece"],["mail","male"],["sale","sail"],["red","read"],["new","knew"],["would","wood"],["through","threw"],["break","brake"],["plane","plain"],["tail","tale"],["fair","fare"],["pair","pear"],["allowed","aloud"]].forEach(g=>g.forEach(w=>HOMO[w]=g[0]));
+const pre=(raw,mode)=>{if(mode==="dict")return raw;const k=raw.toLowerCase().replace(/[’‘`´]/g,"'").replace(/^[^a-z']+|[^a-z']+$/g,"");return HOMO[k]?raw.replace(/[a-zA-Z’‘'`´]+(?:['’][a-zA-Z]+)?/,HOMO[k]):raw};
+const fix=a=>{const o=[];for(let i=0;i<a.length;i++){if(a[i]==="o"&&a[i+1]==="clock"){o.push("oclock");i++}else o.push(a[i])}return o};
+var words=(s,mode)=>fix(String(s).split(/\s+/).map(r=>pre(r,mode)).flatMap(normWord));
+function score(target,said,mode){
+  const disp=String(target).split(/\s+/).filter(Boolean).map(raw=>({raw:raw.replace(/^[^\w'’$%]+|[^\w'’%]+$/g,""),n:fix(normWord(pre(raw,mode)))})).filter(d=>d.raw||d.n.length);
+  const T=[];disp.forEach((d,i)=>d.n.forEach(t=>T.push({t,i})));
+  const sw=words(said,mode),n=T.length,m=sw.length;
+  const DP=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)DP[i][j]=tokEq(T[i].t,sw[j])?DP[i+1][j+1]+1:Math.max(DP[i+1][j],DP[i][j+1]);
+  const hitT=new Array(n).fill(false),usedS=new Array(m).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(tokEq(T[i].t,sw[j])){hitT[i]=usedS[j]=true;i++;j++}else if(DP[i+1][j]>=DP[i][j+1])i++;else j++}
+  let hit=hitT.filter(Boolean).length;
+  // words said in a different order still count for speaking (half credit), never for dictation
+  if(mode!=="dict"){const bag={};sw.forEach((w,k)=>{if(!usedS[k])bag[w]=(bag[w]||0)+1});T.forEach((x,k)=>{if(!hitT[k]&&bag[x.t]){bag[x.t]--;hitT[k]="o";hit+=.5}})}
+  const extra=sw.filter((_,k)=>!usedS[k]);
+  const denom=mode==="dict"?Math.max(n,hit+extra.length):n;
+  const pct=n?Math.min(100,Math.round(hit/Math.max(1,denom)*100)):100;
+  const ok=disp.map((d,k)=>{const own=T.map((x,q)=>x.i===k?hitT[q]:null).filter(v=>v!==null);return own.length&&own.every(v=>v===true)?"y":own.some(v=>v)?"o":"n"});
+  const html=disp.map((d,k)=>`<span class="wd2 ${ok[k]}">${esc(d.raw||d.n.join(" "))}</span>`).join(" ")+(mode==="dict"&&extra.length?` <span class="sm mute">${esc(L(["বাড়তি:","Extra:","फ़ालतू:"]))}</span> `+extra.map(w=>`<span class="wd2 x">${esc(w)}</span>`).join(" "):"");
+  return{pct,html,extra,miss:disp.filter((_,k)=>ok[k]!=="y").map(d=>d.raw)};
+}
+
 const spkBtns=en=>`<div class="say"><button class="spk" data-say="${esc(en)}" data-r="1" aria-label="${esc(t("hear"))}">${ICON("spk")}</button><button class="spk sl" data-say="${esc(en)}" data-r=".7" aria-label="${esc(t("r_slow"))}">${ICON("turtle")}</button><span class="en">${esc(en)}</span></div>`;
 const corr=en=>`${esc(t("correct_is"))} <span class="en"><b>${esc(en)}</b></span>`;
 function drawCard(){
@@ -2204,7 +2306,8 @@ function feedback(ok,html,skipped){
 }
 function next(){if(!LP)return;quiet();if(cur&&D){const c=cur;cur=null;D.stop().catch(()=>{})}typeDone=null;LP.i++;setTimeout(()=>{if(!LP)return;try{if(LP.i>=LP.cards.length)finishLesson();else drawCard()}catch(e){console.error(e);const b=$("cont2");if(b)b.disabled=false;LP.i--;toast("আবার চাপো")}},0)}
 function finishLesson(){
-  const l=LP.l,first=!S.done[l.key],acc=LP.graded?LP.right/LP.graded:1,stars=acc>=.9?3:acc>=.6?2:1;
+  const l=LP.l,first=!S.done[l.key],acc=LP.graded?LP.right/LP.graded:1,prevL=S.done[l.key]||0;let stars=acc>=.9?3:acc>=.6?2:1;LP.bonus=false;
+  if(!first&&stars<3&&prevL<3&&acc>=.25){const b=Math.min(3,prevL+1);if(b>stars){stars=b;LP.bonus=true}}
   let xp=LP.xp+(first?20:5)+(acc===1&&LP.graded?10:0);if(!first)xp=Math.round(xp/2);
   const wasActive=active(today());
   S.done[l.key]=Math.max(S.done[l.key]||0,stars);const r=rec();if(first)r.newL=(r.newL||0)+1;r.steps.lesson=1;
@@ -2212,10 +2315,10 @@ function finishLesson(){
   const sNow=streak();if(!wasActive&&sNow>0&&sNow%7===0&&S.freezes<2){S.freezes++;save();setTimeout(()=>toast(t("new_freeze",sNow)),1200)}
   const mins=Math.max(1,Math.round((Date.now()-LP.t0)/60000));
   sfx("win");confetti();
-  $("ov").innerHTML=`<div class="g ovbody"><div class="w done"><p class="kind">${esc(t("lesson_done"))}</p><h2 style="font-size:34px;margin-top:6px">${esc(t(acc>=.9?"great3":acc>=.6?"good2":"fin1"))}</h2>${stars<3?`<p style="color:var(--bad);font-weight:600">${esc(L(["৩ তারা পেলে পরের পাঠ খুলবে — আবার করো।","Get 3 stars to open the next lesson — try again.","3 तारे लाओ तो अगला पाठ खुलेगा — फिर करो।"]))}</p>`:""}
+  $("ov").innerHTML=`<div class="g ovbody"><div class="w done"><p class="kind">${esc(t("lesson_done"))}</p><h2 style="font-size:34px;margin-top:6px">${esc(t(acc>=.9?"great3":acc>=.6?"good2":"fin1"))}</h2>${stars<3?`<p style="color:var(--bad);font-weight:600">${esc(L(["৩ তারা পেলে পরের পাঠ খুলবে — আবার করো, প্রতিবার অন্তত ১টা বোনাস তারা পাবে।","Get 3 stars to open the next lesson — try again; every retry earns at least 1 bonus star.","3 तारे लाओ तो अगला पाठ खुलेगा — फिर करो, हर बार कम से कम 1 बोनस तारा मिलेगा।"]))}</p>`:""}
    ${!wasActive?`<p class="chip" style="margin-top:10px">${ICON("flame")}${esc(t("streak_days",sNow))}</p>`:""}
    <div class="stats3"><div><b class="en" style="color:var(--sunink)">+${num(xp)}</b><span>XP</span></div><div><b class="en" style="color:var(--ok)">${num(Math.round(acc*100))}%</b><span>${esc(t("correct"))}</span></div><div><b class="en" style="color:var(--blue)">${num(mins)}</b><span>${esc(t("minutes"))}</span></div></div>
-   <p style="font-size:30px;color:var(--sunink);letter-spacing:4px;margin:0">${"★".repeat(stars)}<span style="opacity:.25">${"★".repeat(3-stars)}</span></p>
+   <p style="font-size:30px;color:var(--sunink);letter-spacing:4px;margin:0">${"★".repeat(stars)}<span style="opacity:.25">${"★".repeat(3-stars)}</span></p>${LP.bonus?`<p><span class="badge" style="background:#fff3d6;color:#8a5a00">⭐ ${esc(L(["বোনাস তারা — হাল ছাড়োনি বলে!","Bonus star — for not giving up!","बोनस तारा — हार नहीं मानी इसलिए!"]))}</span></p>`:""}
    ${CFG.features.gift?`<button id="gift" class="card" style="width:100%;cursor:pointer"><svg class="gift" viewBox="0 0 120 120" aria-hidden="true"><rect x="20" y="50" width="80" height="56" rx="8" fill="#ff5a5f"/><rect x="14" y="36" width="92" height="20" rx="6" fill="#ff7a7e"/><rect x="54" y="36" width="12" height="70" fill="#ffc83d"/><path d="M60 36c-10-18-30-16-26-4 3 7 16 6 26 4zM60 36c10-18 30-16 26-4-3 7-16 6-26 4z" fill="#ffc83d"/></svg><b class="disp" style="font-size:19px">${esc(t("gift"))}</b></button>`:""}
    </div></div><div class="g foot"><div class="w"><button class="btn full" id="fin">${esc(t("keep_going"))}</button></div></div>`;
   $("gift")&&($("gift").onclick=e=>{const g=e.currentTarget;g.disabled=true;const roll=Math.random();let msg;
@@ -2276,7 +2379,7 @@ function vSound(){
 function bSound(){
   document.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.h.split("-");say(PAIRS[i][j],.75)});
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.m.split("-"),w=PAIRS[i][j];let txt="";
-    mic(b,{p:x=>$("so"+i).textContent=t("listening")+" "+x,f:x=>txt+=" "+x,end:()=>{if(!txt.trim()){$("so"+i).textContent=t("nothing_heard");return}const ok=words(txt).includes(w),r=(S.sound[i]??={ok:0,n:0});r.n++;rec().steps.sound=1;
+    mic(b,{p:x=>$("so"+i).textContent=t("listening")+" "+x,f:x=>txt+=" "+x,end:()=>{if(!txt.trim()){$("so"+i).textContent=t("nothing_heard");return}const ok=words(txt,"dict").includes(words(w,"dict")[0]),r=(S.sound[i]??={ok:0,n:0});r.n++;rec().steps.sound=1;
       $("so"+i).innerHTML=`<span class="badge ${ok?"g":"r"}">${ok?esc(t("right_w"))+" "+esc(w):esc(t("heard"))+" "+esc(txt.trim())}</span>`;if(ok){r.ok++;sfx("ok");addXP(2)}else{sfx("bad");save()}}})});
 }
 
