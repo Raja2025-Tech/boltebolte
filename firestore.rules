@@ -16,6 +16,11 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if signedIn() && request.auth.uid == uid;
     }
+    // সাপ্তাহিক সঙ্গীর নাম/WhatsApp — নিজে পড়বে, শুধু অ্যাডমিন লিখবে
+    match /inbox/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
     // অ্যাপের নিয়ম, ঘোষণা, চ্যালেঞ্জ — সবাই পড়বে, শুধু অ্যাডমিন বদলাবে
     match /config/{doc} {
       allow read: if true;
