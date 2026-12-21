@@ -1,12 +1,12 @@
 // ১) Firebase console → Project settings → General → "Your apps" → Web app (</>) → firebaseConfig
 //    নিচের PASTE_... জায়গাগুলোতে নিজের মান বসাও।
 window.BB_FIREBASE = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyBYcswrWMJuY4omKBoTzAyyD7VUtfNxkW4",
+  authDomain: "boltebolte-2027.firebaseapp.com",
+  projectId: "boltebolte-2027",
+  storageBucket: "boltebolte-2027.firebasestorage.app",
+  messagingSenderId: "927279614122",
+  appId: "1:927279614122:web:19980f0394fa4cb40728d3"
 };
 
 // ২) অ্যাডমিন — যে Google ইমেইল দিয়ে লগইন করলে অ্যাডমিন পোর্টাল খুলবে।
