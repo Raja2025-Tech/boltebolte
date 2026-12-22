@@ -439,12 +439,36 @@ window.__STANDALONE=true;
     window.__bbSignOut=()=>auth.signOut().then(()=>{try{localStorage.removeItem("ss_state");localStorage.removeItem("mk_state")}catch(e){}location.hash="";location.reload()});
   }
   /* AI partner through Firebase AI Logic (Gemini). If it isn't set up, the app falls back to its built-in practice partner. */
-  let aiP=null,sdkP=null;
+  let sdkP=null;
   const sdk=()=>sdkP??=(async()=>{const V="13.5.1";
     const A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),X=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
     const app=A.initializeApp(C,"bb-ai");return{X,ai:X.getAI(app,{backend:new X.GoogleAIBackend()})}})().catch(e=>{sdkP=null;throw e});
-  const getModel=()=>aiP??=(async()=>{const{X,ai}=await sdk();
-    return X.getGenerativeModel(ai,{model:window.BB_AI_MODEL||"gemini-3.8-flash",generationConfig:{responseMimeType:"application/json",temperature:.7}})})().catch(e=>{aiP=null;throw e});
+  /* Text answers: try the main model first; if it is refused, busy or retired, use the lighter one. The last failure is kept so the cause can be shown. */
+  const MODELS=[...new Set([window.BB_AI_MODEL||"gemini-3.8-flash","gemini-3.5-flash-lite"])];let mi=0,noThink=false,why=null;
+  const errInfo=e=>{const msg=String(e&&e.message||e||"").replace(/key=[\w-]+/g,"key=…"),st=+(e&&e.customErrorData&&e.customErrorData.status)||+((/\[(\d{3}) /.exec(msg)||[])[1])||0;let code="X";
+    if(e instanceof SyntaxError)code="JSON";
+    else if(/api key not valid|API_KEY_INVALID/i.test(msg))code="KEY";
+    else if(/app ?check|attestation/i.test(msg))code="APPCHECK";
+    else if(/are blocked|API_KEY_(SERVICE|HTTP)/i.test(msg))code="KEYLIMIT";
+    else if((e&&e.code==="api-not-enabled")||/config not found|has not been used|is disabled|SERVICE_DISABLED/i.test(msg))code="SETUP";
+    else if(/unauthenticated/i.test(msg)||st===401)code="LOGIN";
+    else if(st===429||/quota|exhausted/i.test(msg))code="QUOTA";
+    else if(st===404)code="MODEL";else if(st===403)code="DENIED";else if(st>=500)code="BUSY";else if(st===400)code="REQUEST";
+    else if(/abort|timed? ?out/i.test(msg))code="SLOW";
+    else if(/import|failed to fetch|network|load failed/i.test(msg))code="NET";
+    return{code,status:st,msg:msg.slice(0,700),model:MODELS[mi]}};
+  const parse=tx=>{tx=tx.trim().replace(/^```(json)?/i,"").replace(/```$/,"").trim();try{return JSON.parse(tx)}catch(e){const a=tx.indexOf("{"),b=tx.lastIndexOf("}");if(a>=0&&b>a)return JSON.parse(tx.slice(a,b+1));throw e}};
+  const ask=async(text,json)=>{let first=null;
+    for(let k=0;k<MODELS.length;k++){const n=(mi+k)%MODELS.length;
+      for(let r=0;r<2;r++){try{const{X,ai}=await sdk();
+          const gc={};if(json)gc.responseMimeType="application/json";if(!noThink)gc.thinkingConfig={thinkingLevel:"LOW"};
+          const m=X.getGenerativeModel(ai,{model:MODELS[n],generationConfig:gc},{timeout:25000});
+          const tx=(await m.generateContent(text)).response.text(),out=json?parse(tx):tx;why=null;mi=n;return out}
+        catch(e){const w=errInfo(e);w.model=MODELS[n];console.warn("AI",w.code,w.msg);first=first||{e,w};
+          if(["NET","KEY","KEYLIMIT","SETUP","LOGIN"].includes(w.code)){why=w;throw e}
+          if(w.code==="REQUEST"&&!noThink){noThink=true;continue}
+          if(w.code==="JSON"&&!r)continue;break}}}
+    why=first.w;throw first.e};
   /* Studio voices: Gemini text-to-speech (Indian / American, female / male), cached on the device so each line is made once */
   const TTSV=Object.assign({in_f:"Sulafat",in_m:"Iapetus",us_f:"Erinome",us_m:"Charon"},window.BB_VOICES||{});
   const ttsModels={},mem=new Map(),inflight=new Map();let fails=0,curA=null,curRes=null;
@@ -471,8 +495,7 @@ window.__STANDALONE=true;
     window.__bbTTSPrefetch=items=>{q=items.filter(it=>it&&it.text&&!mem.has(it.vk+"|"+it.text)).concat(q).slice(0,60);pump()};
   }
   const toText=i=>typeof i==="string"?i:(i||[]).map(m=>(m.role==="assistant"?"Assistant: ":"User: ")+m.content).join("\n");
-  const SAMPLE=fbOK&&window.BB_AI!==false?Object.assign(async i=>{const m=await getModel();const r=await m.generateContent(toText(i));return{text:r.response.text(),truncated:false}},{
-    json:async i=>{const m=await getModel();const r=await m.generateContent(toText(i));let tx=r.response.text().trim().replace(/^```(json)?/i,"").replace(/```$/,"");return JSON.parse(tx)}}):null;
+  const SAMPLE=fbOK&&window.BB_AI!==false?Object.assign(async i=>({text:await ask(toText(i),false),truncated:false}),{json:i=>ask(toText(i),true),why:()=>why}):null;
   window.claude={use:async n=>n==="dictation"?BD:n==="downloads"?DL:n==="sample"?SAMPLE:!fbOK?null:n==="user"?(await userP,userNS):n==="db"?(await userP,dbNS):null};
 })();
 </script>
@@ -2293,20 +2316,24 @@ function vCoach(){
   const intro=L(["আমি শ্রেয়া, তোমার ইংরেজি কোচ। যেকোনো প্রশ্ন করো — শব্দের মানে, কোনো কথা ইংরেজিতে কীভাবে বলব, গ্রামার, ইন্টারভিউয়ের প্রস্তুতি, বা মন খারাপ হলে একটু উৎসাহ!","I'm Shreya, your English coach. Ask me anything — meanings, how to say something, grammar, interview prep, or just for some encouragement!","मैं श्रेया, तुम्हारी अंग्रेज़ी कोच। कुछ भी पूछो — शब्दों के मतलब, कोई बात अंग्रेज़ी में कैसे कहें, ग्रामर, इंटरव्यू की तैयारी, या थोड़ा हौसला!"]);
   const sugg=[L(["'আমি কাল আসতে পারব না' ইংরেজিতে কীভাবে বলব?","How do I say 'I can't come tomorrow' politely?","'मैं कल नहीं आ पाऊँगा' अंग्रेज़ी में कैसे बोलूँ?"]),L(["since আর for-এর তফাত কী?","What's the difference between since and for?","since और for में क्या फ़र्क़ है?"]),L(["ইংরেজি বলতে ভয় লাগে, কী করব?","I feel scared to speak English. What should I do?","अंग्रेज़ी बोलने में डर लगता है, क्या करूँ?"])];
   return `${back("home")}<div class="row" style="gap:12px;flex-wrap:nowrap;margin-top:6px">${SHREYA("sav cm")}<div><h2>${esc(L(["কোচকে জিজ্ঞেস করো","Ask the coach","कोच से पूछो"]))}</h2><p class="sm mute" style="margin:0">${esc(AI?L(["AI কোচ · ২৪ ঘণ্টা","AI coach · 24 hours","AI कोच · 24 घंटे"]):L(["AI এখন বন্ধ","AI is off right now","AI अभी बंद है"]))}</p></div></div>
-  <div id="chat" style="margin-top:14px"><div class="lsb">${esc(intro)}</div>${CH.msgs.map(m=>`<div class="lsb ${m.r==="me"?"B":""}">${m.r==="me"?esc(m.t):fmtCoach(m.t)}${m.r!=="me"&&m.en?`<div class="say" style="margin-top:8px"><button class="spk" data-sp="${esc(m.en)}" aria-label="${esc(t("hear"))}">${ICON("spk")}</button><span class="en">${esc(m.en)}</span></div>`:""}</div>`).join("")}${CH.wait?`<div class="lsb"><span class="mute">${esc(L(["শ্রেয়া ভাবছে…","Shreya is thinking…","श्रेया सोच रही है…"]))}</span></div>`:""}</div>
+  <div id="chat" style="margin-top:14px"><div class="lsb">${esc(intro)}</div>${CH.msgs.map(m=>`<div class="lsb ${m.r==="me"?"B":""}">${m.r==="me"?esc(m.t):fmtCoach(m.t)}${m.w?`<div class="sm mute" style="margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text">${esc(L(["কারণ","Cause","कारण"]))}: ${esc(m.w)}</div>`:""}${m.r!=="me"&&m.en?`<div class="say" style="margin-top:8px"><button class="spk" data-sp="${esc(m.en)}" aria-label="${esc(t("hear"))}">${ICON("spk")}</button><span class="en">${esc(m.en)}</span></div>`:""}</div>`).join("")}${CH.wait?`<div class="lsb"><span class="mute">${esc(L(["শ্রেয়া ভাবছে…","Shreya is thinking…","श्रेया सोच रही है…"]))}</span></div>`:""}</div>
   ${CH.msgs.length?"":`<div class="row" style="margin:10px 0">${sugg.map(q=>`<button class="btn ghost s" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`}
   <div class="row" style="flex-wrap:nowrap;margin-top:10px"><textarea id="chIn" rows="2" style="min-height:52px" placeholder="${esc(L(["এখানে লেখো বা মাইকে বলো…","Type or speak here…","यहाँ लिखो या बोलो…"]))}"></textarea>${D&&!noMic&&S.input!=="kb"?`<button class="btn" id="chMic" aria-label="mic" style="flex:none">${ICON("mic")}</button>`:""}<button class="btn" id="chSend" style="flex:none">${esc(L(["পাঠাও","Send","भेजो"]))}</button></div>`}
+const aiSorry=w=>{const c=w?.code;
+  if(c==="NET")return L(["ইন্টারনেটে পৌঁছাতে পারছি না। নেট দেখে আবার পাঠাও।","I can't reach the internet. Check your connection and send again.","इंटरनेट तक नहीं पहुँच पा रही हूँ। नेट देखकर फिर भेजो।"]);
+  if(c==="QUOTA"||c==="BUSY"||c==="SLOW")return L(["এখন অনেকে একসাথে প্রশ্ন করছে। এক মিনিট পরে আবার পাঠাও।","Many people are asking right now. Send again in a minute.","अभी बहुत लोग एक साथ पूछ रहे हैं। एक मिनट बाद फिर भेजो।"]);
+  return L(["দুঃখিত, এখন উত্তর দিতে পারলাম না। একটু পরে আবার চেষ্টা করো।","Sorry, I couldn't answer right now. Please try again in a bit.","माफ़ करना, अभी जवाब नहीं दे पाई। थोड़ी देर में फिर कोशिश करो।"])};
 const fmtCoach=t_=>esc(t_).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
 function bCoach(){
   document.querySelectorAll("[data-sp]").forEach(x=>x.onclick=()=>say(x.dataset.sp,1,"in_f"));
   const send=async q=>{q=String(q||"").trim();if(!q||CH.wait)return;CH.msgs.push({r:"me",t:q.slice(0,600)});CH.wait=true;render();
     if(!AI){CH.wait=false;CH.msgs.push({r:"ai",t:L(["এই মুহূর্তে AI চালু নেই। ততক্ষণ কোর্সের ক্লাস আর রিভিশন চালিয়ে যাও — রোজের অনুশীলনই আসল!","AI isn't available right now. Keep going with your class and review — daily practice is what matters!","अभी AI चालू नहीं है। तब तक क्लास और रिवीज़न जारी रखो — रोज़ का अभ्यास ही असली है!"])});render();return}
-    const hist=CH.msgs.slice(-8).map(m=>(m.r==="me"?"Learner: ":"Coach: ")+m.t).join("\n");
+    const hist=CH.msgs.filter(m=>!m.bad).slice(-8).map(m=>(m.r==="me"?"Learner: ":"Coach: ")+m.t).join("\n");
     try{const r=await AI.json(`You are "Shreya", a warm, female (in Hindi always use feminine first-person verbs, e.g. "मैं बताती हूँ") encouraging, expert spoken-English coach for ${S.learn==="hi"?"Hindi":"Bengali"} speakers in India (learner's name: ${S.nick||"friend"}; they are ${S.persona||"-"}; want English for ${(S.about?.why||[]).join("/")||"-"}; enjoy ${(S.about?.likes||[]).join("/")||"-"} — use these for relatable examples; keep it lively, never dry). Answer in ${L(["Bengali","English","Hindi"])} using simple words, short paragraphs and concrete English examples. Correct gently. Always end with one small encouraging line. If they ask how to say something, give the most natural everyday English sentence. Stay on learning English, confidence and communication; for anything unsafe or unrelated, kindly steer back.
 Conversation so far:
 ${hist}
 Reply only JSON: {"reply": string (max 120 words, may use **bold**), "en": the single most useful English sentence from your answer for the learner to hear and repeat, or ""}`,{modelTier:"default",cache:false});
-      CH.msgs.push({r:"ai",t:String(r?.reply||"…"),en:String(r?.en||"")});rec().steps.coach=1;save()}catch(e){CH.msgs.push({r:"ai",t:L(["দুঃখিত, এখন উত্তর দিতে পারলাম না। একটু পরে আবার চেষ্টা করো।","Sorry, I couldn't answer right now. Please try again in a bit.","माफ़ करना, अभी जवाब नहीं दे पाया। थोड़ी देर में फिर कोशिश करो।"])})}
+      CH.msgs.push({r:"ai",t:String(r?.reply||"…"),en:String(r?.en||"")});rec().steps.coach=1;save()}catch(e){const w=AI.why?.();CH.msgs.push({r:"ai",bad:1,t:aiSorry(w),w:w?owner?`${w.code} ${w.status||""} · ${w.model}\n${w.msg}`:w.code:""})}
     CH.wait=false;render();const el=$("chat");el&&el.lastElementChild?.scrollIntoView({block:"end",behavior:"smooth"});const last=CH.msgs.at(-1);if(last?.en&&S.autoplay)say(last.en,1,"in_f")};
   document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>send(b.dataset.q));
   $("chSend").onclick=()=>send($("chIn").value);
