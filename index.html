@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2f5bff">
-<title>Bolte Bolte টেস্ট</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:title" content="Bolte Bolte: বলে বলে ইংরেজি শেখো">
+<meta property="og:description" content="রোজ ২০ মিনিট। AI কোচ শ্রেয়ার সঙ্গে কল করে ইংরেজি বলার অভ্যাস করো।">
+<meta property="og:image" content="https://raja2025-tech.github.io/boltebolte/og.png">
+<meta property="og:url" content="https://raja2025-tech.github.io/boltebolte/">
+<meta name="twitter:card" content="summary_large_image">
+<title>Bolte Bolte</title>
 <meta name="description" content="বলে বলে ইংরেজি শেখো — বাংলা ও হিন্দিভাষীদের জন্য রোজ ২০ মিনিটের স্পোকেন ইংলিশ কোর্স।">
 <meta property="og:title" content="Bolte Bolte — বলে বলে ইংরেজি">
 <meta property="og:description" content="বাংলা ও হিন্দিভাষীদের জন্য রোজ ২০ মিনিটের স্পোকেন ইংলিশ কোর্স।">
@@ -215,6 +223,7 @@ body.dkd main{padding-bottom:210px}
 .chbar{flex-wrap:nowrap;margin-top:10px;position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--bg);padding:8px 0;align-items:center}.chbar textarea{flex:1;min-width:0;resize:none}
 @media(prefers-reduced-motion:reduce){.clav i{animation:none!important}}
 /* personal */
+#updB{position:fixed;z-index:40;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px;border-radius:18px;background:#17132f;color:#fff;box-shadow:0 16px 40px rgba(20,12,60,.4)}#updB>span{flex:1;min-width:0}#updB .sm{color:#cfc8f5}#updB .btn{flex:none}
 .goal{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:inherit}.goal .kind{margin:0 0 2px}.gi{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#ffcf55,#f5a524);color:#3d2a00}.gi svg{width:24px;height:24px}
 .pqc{background:linear-gradient(135deg,var(--bluebg),var(--card) 70%)}.pqq{display:block;font-size:19px;line-height:1.35;margin-top:2px}.pqc .btn svg{width:18px;height:18px}
 .nts{list-style:none;margin:8px 0;padding:0}.nts li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.nts li span{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -426,7 +435,7 @@ window.__STANDALONE=true;
     G.innerHTML=`<style>#bbGate{position:fixed;inset:0;z-index:9999;background:var(--bg,#f4f6fb);color:var(--ink,#141a2e);display:flex;align-items:center;justify-content:center;padding:24px max(5vw,16px)}#bbGate[hidden]{display:none}#bbGate .bx{max-width:420px;width:100%;text-align:center}#bbGate h1{font:800 40px/1.05 "Anek Bangla",system-ui,sans-serif;color:var(--blue,#2f5bff);margin:0 0 8px}#bbGate p{margin:6px 0;color:var(--mute,#5d6680)}#bbGate button{margin-top:22px;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:10px 22px;border-radius:14px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:600 17px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}#bbGate button:focus-visible{outline:3px solid var(--blue,#2f5bff);outline-offset:2px}#bbGate .err{color:#c62828;min-height:1.4em}</style>
       <div class="bx"><h1>Bolte Bolte</h1><p style="font-size:18px;color:var(--ink,#141a2e)">বলে বলে ইংরেজি শেখো · बोल-बोलकर अंग्रेज़ी सीखो</p><p>শুরু করতে Google দিয়ে সাইন ইন করো। তোমার অগ্রগতি যেকোনো ফোনে থাকবে।</p>
       <button type="button" id="bbG"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google দিয়ে সাইন ইন</button>
-      ${/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent)?'<p style="font-size:14px;color:var(--ink,#141a2e)">WhatsApp বা Facebook-এর ভেতর থেকে খুললে Google সাইন-ইন আটকে যেতে পারে। ওপরের ⋮ মেনু থেকে "Chrome-এ খুলুন" বেছে নাও।</p>':""}<p class="err" id="bbErr" role="alert"></p><p style="font-size:13px">তোমার নাম, ইমেইল, শেখার অগ্রগতি, অ্যাপে কাটানো সময়, ফোনের ধরন, আর পরে দেওয়া WhatsApp নম্বর ও জন্মতারিখ সেভ হয়। এগুলো শুধু তুমি আর অ্যাডমিন দেখতে পাও; তুমি রাজি হলে তবেই WhatsApp নম্বর কথা বলার সঙ্গী দেখবে।</p></div>`;
+      ${/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent)?'<p style="font-size:14px;color:var(--ink,#141a2e)">WhatsApp বা Facebook-এর ভেতর থেকে খুললে Google সাইন-ইন আটকে যেতে পারে। ওপরের ⋮ মেনু থেকে "Chrome-এ খুলুন" বেছে নাও।</p>':""}<p class="err" id="bbErr" role="alert"></p><p style="font-size:13px">তোমার নাম, ইমেইল, শেখার অগ্রগতি, অ্যাপে কাটানো সময়, ফোনের ধরন, আর পরে দেওয়া WhatsApp নম্বর ও জন্মতারিখ সেভ হয়। এগুলো শুধু তুমি আর অ্যাডমিন দেখতে পাও। সব জানতে <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">গোপনীয়তা নীতি</a> পড়ো। তুমি রাজি হলে তবেই WhatsApp নম্বর কথা বলার সঙ্গী দেখবে।</p></div>`;
     const mount=()=>document.body.append(G);document.body?mount():addEventListener("DOMContentLoaded",mount);
     const err=e=>{const m=String(e&&e.code||e||"");const el=document.getElementById("bbErr");if(el)el.textContent=m.includes("unauthorized-domain")?"এই ঠিকানা Firebase-এ অনুমোদিত নয় (Authorized domains)।":m.includes("popup-closed")||m.includes("cancelled")?"":"সাইন ইন হয়নি — আবার চেষ্টা করো।"};
     G.addEventListener("click",e=>{if(!e.target.closest("#bbG"))return;const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
@@ -451,7 +460,11 @@ window.__STANDALONE=true;
       profiles:async ids=>{const o={};ids.forEach(i=>{o[i]={name:(prof[i]&&prof[i].name)||"",guest:false}});return o}
     };
     window.__bbUser=()=>cur;
-    window.__bbSignOut=()=>Promise.resolve(window.__bbBeforeOut&&window.__bbBeforeOut()).catch(()=>{}).then(()=>auth.signOut()).then(()=>{try{localStorage.removeItem("ss_state");localStorage.removeItem("mk_state")}catch(e){}location.hash="";location.reload()});
+    /* full deletion: profile, league row, partner note, then the sign-in itself */
+    window.__bbDelete=async()=>{const u=cur;if(!u)return;const go=async()=>{for(const p of ["inbox/","board/"])try{await fs.doc(p+u.uid).delete()}catch(e){}await fs.doc("testers/"+u.uid).delete()};
+      const last=Date.parse(u.metadata&&u.metadata.lastSignInTime||0);if(!(Date.now()-last<4*60000)){const p=new firebase.auth.GoogleAuthProvider();await u.reauthenticateWithPopup(p)}
+      await go();await u.delete();window.__bbGone=true;try{Object.keys(localStorage).filter(k=>/^(ss_|bb_|mk_)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.hash="";location.reload()};
+    window.__bbSignOut=()=>Promise.resolve(window.__bbBeforeOut&&window.__bbBeforeOut()).catch(()=>{}).then(()=>auth.signOut()).then(()=>{window.__bbGone=true;try{localStorage.removeItem("ss_state");localStorage.removeItem("mk_state")}catch(e){}location.hash="";location.reload()});
   }
   /* AI partner through Firebase AI Logic (Gemini). If it isn't set up, the app falls back to its built-in practice partner. */
   let sdkP=null,acWhy=async()=>"no site key in firebase-config.js";
@@ -857,7 +870,7 @@ let D=null,T=null,AI=null,noMic=false;
 const cl=window.claude;
 cl?.use?.("dictation").then(x=>{D=x;if(D){D.onPartial(e=>cur?.p?.(e.text));D.onFinal(e=>cur?.f?.(e.text));D.onState(e=>{if(e.state==="idle"&&cur){const c=cur;cur=null;c.end?.(e.reason)}})}else noMic=true}).catch(()=>noMic=true);
 cl?.use?.("tts").then(x=>T=x).catch(()=>{});
-cl?.use?.("sample").then(x=>{AIraw=x;AIraw=aiIn(x);AI=CFG.features.ai?AIraw:null}).catch(()=>{});
+cl?.use?.("sample").then(x=>{AIraw=x;AIraw=aiIn(x);setAI()}).catch(()=>{});
 setTimeout(()=>{if(!D)noMic=true},6000);
 const aiRule=()=>`\nLanguage rules for any text in the learner's language: Bengali must be the everyday Bengali people speak in West Bengal, India (for example জল, স্নান, দাদা, দিদি, মাইনে, কাস্টমার), never Bangladeshi or bookish wording. Hindi must be simple everyday Hindi spoken in India, with common English words people really use, never bookish. ${S.g==="f"?"The learner is a woman: use feminine Hindi verb forms for her and never call her sir, brother or দাদা.":S.g==="m"?"The learner is a man: use masculine Hindi verb forms for him and never call him madam, sister or দিদি.":"Do not guess the learner's gender."}`;
 const aiIn=x=>x&&Object.assign((i,o)=>x(typeof i==="string"?i+aiRule():i,o),x,{json:(i,o)=>x.json(typeof i==="string"?i+aiRule():i,o)});
@@ -912,6 +925,7 @@ const explain=()=>LANGN[S.ui]||"Bengali";
 /* ================= storage ================= */
 let st=null,bt=null,lastSaved="",lastBoard="";
 function save(){
+  if(window.__bbGone)return;
   S.lt=Date.now();if(uid)S.own=uid;
   try{localStorage.setItem("ss_state",JSON.stringify(S))}catch(e){}
   if(!ready||!ref)return;
@@ -939,7 +953,7 @@ addEventListener("pagehide",flushCloud);document.addEventListener("visibilitycha
       delete S.unsync;ready=true;save();bakDel(uid)}
     catch(e){ref=null;bref=null;if(other||!S.onboarded){S=bk?migrate(bk):fresh();applyLook()}if(!S.onboarded)S.unsync=1;ready=true}
   }else ready=true;
-  if(db){try{const c=await db.doc("config/app").get();if(c.exists){const d=c.data();CFG={...CFG,...JSON.parse(JSON.stringify(d)),features:{...CFG.features,...(d.features||{})}}}}catch(e){}AI=CFG.features.ai?AIraw:null}
+  if(db){try{const c=await db.doc("config/app").get();if(c.exists){const d=c.data();CFG={...CFG,...JSON.parse(JSON.stringify(d)),features:{...CFG.features,...(d.features||{})}}}}catch(e){}setAI();await pairsLoad()}
   if(db&&uid){try{const ib=await db.doc("inbox/"+uid).get();if(ib.exists)INBOX=JSON.parse(JSON.stringify(ib.data()))}catch(e){}}
   applyFreeze();startSes();chatStart();
   if(!cur&&!typeDone&&$("ov").hidden)render();else head();
@@ -1029,12 +1043,13 @@ function openOnboard(){
    <div class="card"><label for="obWa"><b>${esc(L(["WhatsApp নম্বর","WhatsApp number","WhatsApp नंबर"]))}</b></label><div class="row" style="flex-wrap:nowrap;margin-top:8px"><span class="chip en" style="flex:none">+91</span><input type="tel" id="obWa" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="98765 43210" value="${esc(S.wa||"")}" style="flex:1;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:16px"></div>
    <label for="obDob" style="display:block;margin-top:14px"><b>${esc(L(["জন্মতারিখ","Date of birth","जन्मतिथि"]))}</b></label><input type="date" id="obDob" max="${esc(today())}" min="1930-01-01" value="${esc(S.dob||"")}" style="margin-top:8px;width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:16px">
    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;cursor:pointer"><span class="sm" style="flex:1">${esc(L(["আমার WhatsApp নম্বর আমার কথা বলার সঙ্গীকে দেখানো যাবে","My partner may see my WhatsApp number","मेरा WhatsApp नंबर मेरे बातचीत साथी को दिख सकता है"]))}</span><input type="checkbox" id="obShare" ${S.waShare===true?"checked":""} style="width:22px;height:22px;flex:none;accent-color:var(--p,#5b4bff);order:-1;margin:0"></label>
+   <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;cursor:pointer"><span class="sm" style="flex:1">${L(["আমি <a href=\"privacy.html\" target=\"_blank\" rel=\"noopener\">গোপনীয়তা নীতি</a> পড়েছি, রাজি আছি","I have read and agree to the <a href=\"privacy.html\" target=\"_blank\" rel=\"noopener\">privacy policy</a>","मैंने <a href=\"privacy.html\" target=\"_blank\" rel=\"noopener\">गोपनीयता नीति</a> पढ़ ली है, सहमत हूँ"])}</span><input type="checkbox" id="obAg" ${S.agree===PRIV?"checked":""} style="width:22px;height:22px;flex:none;accent-color:var(--p,#5b4bff);order:-1;margin:0"></label>
    <p class="sm mute" id="obMinor" style="margin:6px 0 0"></p></div>`,
   ()=>`<h2 style="margin-top:16px">${esc(t("ob_who"))}</h2><p class="mute">${esc(t("ob_who_sub"))}</p><div class="chips" style="margin-top:14px">${PERSONAS.map(([k,n])=>`<button class="pick ${S.persona===k?"on":""}" data-p="${k}">${esc(L(n))}</button>`).join("")}</div>`,
   ()=>`<h2 style="margin-top:16px">${esc(t("ob_time"))}</h2><p class="mute">${esc(t("ob_time_sub"))}</p><div class="opts" style="margin-top:14px">${[5,10,15].map(m=>`<button class="opt ${S.goal===m?"sel":""}" data-g="${m}"><b>${esc(t("goal_opt",m,GX[m]))}</b><br><span class="mute sm">${esc(t("g"+m))}</span></button>`).join("")}</div>`];
   const last=profOnly?true:skipRest?ob===0:ob===4;
   ov.innerHTML=`<div class="g ovtop"><div class="w row" style="flex-wrap:nowrap"><div class="pbar"><i style="width:${profOnly?100:((ob+1)/total*100).toFixed(0)}%"></i></div></div></div><div class="g ovbody"><div class="w">${steps[profOnly?2:ob]()}</div></div><div class="g foot"><div class="w"><button class="btn full" id="obNext" ${ob===0&&!S._pick?"disabled":""}>${esc(t(last?"ob_go":"ob_next"))}</button></div></div>`;
-  $("obDob")&&($("obDob").oninput=e=>{const v=e.target.value,a=v?Math.floor((Date.now()-new Date(v+"T00:00:00").getTime())/31557600000):99;$("obMinor").textContent=a<18?L(["১৮ বছরের কম হলে মা-বাবা বা অভিভাবককে জানিয়ে ব্যবহার করো।","If you are under 18, please use this with a parent's or guardian's knowledge.","18 साल से कम हो तो माता-पिता या अभिभावक को बताकर इस्तेमाल करो।"]):""});
+  $("obDob")&&($("obDob").oninput=e=>{const v=e.target.value,a=v?Math.floor((Date.now()-new Date(v+"T00:00:00").getTime())/31557600000):99;$("obMinor").textContent=a<18?L(["১৮ বছরের কম হলে মা-বাবা বা অভিভাবকের অনুমতি নিয়ে ব্যবহার করো। AI-র অংশগুলো ১৮ বছরের পর থেকে।","Under 18: use this with a parent's or guardian's permission. AI features are for 18 and over.","18 साल से कम हो तो माता-पिता या अभिभावक की इजाज़त लेकर इस्तेमाल करो। AI वाले हिस्से 18 साल से हैं।"]):""});
   ov.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{S.learn=b.dataset.lang;S.ui=S.learn;S._pick=1;applyLook();openOnboard()});
   bGender(ov);
   ov.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.persona=b.dataset.p;openOnboard()});
@@ -1046,7 +1061,8 @@ function openOnboard(){
       if(!/^[6-9]\d{9}$/.test(wa)){$("obWa").focus();toast(L(["সঠিক ১০ সংখ্যার মোবাইল নম্বর দাও","Enter a valid 10-digit mobile number","सही 10 अंकों का मोबाइल नंबर डालो"]));return}
       const age=dob?Math.floor((Date.now()-new Date(dob+"T00:00:00").getTime())/31557600000):-1;
       if(!dob||age<6||age>100){$("obDob").focus();toast(L(["জন্মতারিখ দাও","Enter your date of birth","जन्मतिथि डालो"]));return}
-      S.wa=wa;S.dob=dob;S.waShare=$("obShare").checked;S.profDone=true;
+      S.wa=wa;S.dob=dob;if(!$("obAg").checked){$("obAg").focus();toast(L(["গোপনীয়তা নীতিতে টিক দাও","Please tick the privacy policy","गोपनीयता नीति पर टिक करो"]));return}
+      S.waShare=$("obShare").checked;S.profDone=true;S.agree=PRIV;setAI();
       if(profOnly){save();ov.hidden=true;ov.innerHTML="";ob=0;render();return}}
     if(ob===3&&!S.persona){toast(t("pick_one"));return}
     if(!last){ob++;openOnboard();return}
@@ -1055,6 +1071,43 @@ function openOnboard(){
 }
 
 function labelStack(root=document){root.querySelectorAll("table.stack").forEach(tb=>{const hs=[...tb.rows[0].cells].map(c=>c.textContent);[...tb.tBodies[0]?.rows||[]].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||""))})}
+/* ================= version, updates, install, privacy ================= */
+const APPV="1.0.0",APPB=+"100"||0,PRIV="2026-12-22";
+const aiAge=()=>!(S.dob&&ageOf(S.dob)<18);
+/* Google's AI terms are for adults only, so under-18s use the built-in practice partner and recorded voices */
+const setAI=()=>{AI=CFG.features.ai&&aiAge()?AIraw:null;if(!aiAge())window.__bbTTSOff=true};
+let UPD=null,INST=null,updT=0;
+async function updCheck(say_){if(!window.__STANDALONE||!APPB)return null;if(!say_&&Date.now()-updT<60000)return UPD;updT=Date.now();
+  try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();UPD=+j.b>APPB?j:null;updBar();return UPD||false}catch(e){return null}}
+const updFree=()=>!cur&&!typeDone&&$("ov").hidden&&!CD&&!CL&&!PL.on&&["home",""].includes(location.hash.slice(1));
+function updGo(){if(!UPD)return;flushCloud();try{sessionStorage.setItem("bb_up",String(UPD.b))}catch(e){}setTimeout(()=>location.replace(location.pathname+"?v="+UPD.b+location.hash),350)}
+function updBar(){const o=$("updB");if(!UPD||document.body.classList.contains("focus")||!$("ov").hidden){o?.remove();return}if(o)return;
+  const d=document.createElement("div");d.id="updB";d.setAttribute("role","status");d.innerHTML=`<span><b>${esc(L(["নতুন আপডেট এসেছে","Update ready","नया अपडेट आया है"]))} · ${esc(UPD.v||"")}</b><br><span class="sm">${esc(L([UPD.bn||"",UPD.bn||"",UPD.hi||UPD.bn||""]))}</span></span><button class="btn s" id="updY">${esc(L(["আপডেট করো","Update","अपडेट करो"]))}</button>`;
+  document.body.append(d);$("updY").onclick=updGo}
+/* opening the app always gets the newest version; a running class is never interrupted */
+async function updStart(){const u=await updCheck();if(!u)return;let tried="";try{tried=sessionStorage.getItem("bb_up")||""}catch(e){}if(tried!==String(u.b)&&updFree()&&performance.now()<15000)updGo()}
+if(window.__STANDALONE){setTimeout(updStart,1500);setInterval(()=>{if(!document.hidden)updCheck()},15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)updCheck()});addEventListener("hashchange",()=>setTimeout(updBar,50));
+  try{if(/[?&]v=\d+/.test(location.search))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();INST=e;if(route==="settings"||route==="home")render()});addEventListener("appinstalled",()=>{INST=null;S.inst=1;save();render()})}
+const isApp=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const instCard=()=>!window.__STANDALONE||isApp()||S.inst||!INST?"":`<div class="card goal"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 10 12 14.5 16.5 10M5 19h14"/></svg></span><div style="flex:1"><b>${esc(L(["ফোনে অ্যাপ হিসেবে রাখো","Keep it as an app","फ़ोन में ऐप की तरह रखो"]))}</b><p class="sm mute" style="margin:2px 0 10px">${esc(L(["হোম স্ক্রিনে আইকন আসবে, এক চাপে খুলবে।","An icon on your home screen, opens in one tap.","होम स्क्रीन पर आइकन आएगा, एक टैप में खुलेगा।"]))}</p><button class="btn s" data-inst="1">${esc(L(["ইনস্টল করো","Install","इंस्टॉल करो"]))}</button></div></div>`;
+const bInst=()=>document.querySelectorAll("[data-inst]").forEach(b=>b.onclick=async()=>{if(!INST)return;try{INST.prompt();const r=await INST.userChoice;if(r?.outcome!=="accepted")return}catch(e){}INST=null;render()});
+const privCard=()=>S.agree===PRIV?"":`<div class="card"><b>${esc(L(["গোপনীয়তা নীতি","Privacy policy","गोपनीयता नीति"]))}</b><p class="sm mute" style="margin:4px 0 10px">${esc(L(["তোমার কোন তথ্য রাখা হয়, কে দেখতে পায়, কীভাবে মুছবে, সব সহজ ভাষায় লেখা আছে।","What we keep, who sees it and how to delete it, in simple words.","तुम्हारी कौन सी जानकारी रहती है, कौन देखता है, कैसे मिटाओगे, सब आसान भाषा में है।"]))}</p><div class="row"><a class="btn ghost s" href="privacy.html" target="_blank" rel="noopener">${esc(L(["পড়ে দেখো","Read it","पढ़कर देखो"]))}</a><button class="btn s" id="pvOk">${esc(L(["পড়েছি, রাজি","I agree","पढ़ लिया, सहमत"]))}</button></div></div>`;
+const aboutApp=()=>`<div class="card set" id="appBox"><h3>${esc(L(["অ্যাপ সম্পর্কে","About the app","ऐप के बारे में"]))}</h3>
+   <p style="margin:6px 0">Bolte Bolte · ${esc(L(["ভার্সন","Version","वर्शन"]))} <b class="en">${esc(APPV)}</b> <span class="sm mute en">(${APPB})</span></p>
+   <div class="row">${UPD?`<button class="btn s" id="updN">${esc(L(["নতুন ভার্সন নাও","Get the new version","नया वर्शन लो"]))} · ${esc(UPD.v||"")}</button>`:`<button class="btn ghost s" id="updC">${esc(L(["আপডেট আছে কিনা দেখো","Check for updates","अपडेट देखो"]))}</button>`}${INST&&!isApp()?`<button class="btn ghost s" data-inst="1">${esc(L(["ফোনে ইনস্টল করো","Install on phone","फ़ोन में इंस्टॉल करो"]))}</button>`:""}<a class="btn ghost s" href="privacy.html" target="_blank" rel="noopener">${esc(L(["গোপনীয়তা নীতি","Privacy policy","गोपनीयता नीति"]))}</a></div></div>`;
+const delBox=()=>window.__bbDelete&&window.__bbUser?.()?`<div id="delBox" style="margin-top:8px"><button class="btn ghost s" id="sDel" style="color:var(--bad);border-color:var(--badbg)">${esc(L(["অ্যাকাউন্ট আর সব তথ্য মুছে দাও","Delete my account and data","अकाउंट और सारी जानकारी मिटाओ"]))}</button></div>`:"";
+function bRel(){bInst();$("updN")&&($("updN").onclick=updGo);
+  $("updC")&&($("updC").onclick=async e=>{const b=e.currentTarget;b.disabled=true;const u=await updCheck(1);if(u){render();return}b.disabled=false;toast(u===false?L(["তুমি একদম নতুন ভার্সনেই আছ","You have the latest version","तुम्हारे पास सबसे नया वर्शन है"]):L(["এখন দেখা গেল না, নেট দেখে আবার চেষ্টা করো","Couldn't check. Try again.","अभी नहीं देख पाए, नेट देखकर फिर कोशिश करो"]))});
+  $("sDel")&&($("sDel").onclick=()=>{$("delBox").innerHTML=`<p style="color:var(--bad);font-weight:600">${esc(L(["নাম, নম্বর, অগ্রগতি, সব চিরদিনের জন্য মুছে যাবে। আর ফেরানো যাবে না।","Your name, number and progress will be gone for good.","नाम, नंबर, प्रगति, सब हमेशा के लिए मिट जाएगा। वापस नहीं आएगा।"]))}</p><div class="row"><button class="btn s" id="dYes" style="background:var(--bad)">${esc(L(["হ্যাঁ, মুছে দাও","Yes, delete","हाँ, मिटा दो"]))}</button><button class="btn ghost s" id="dNo">${esc(t("cancel"))}</button></div>`;
+    $("dNo").onclick=()=>{const y=scrollY;render();scrollTo(0,y)};$("dYes").onclick=async e=>{e.currentTarget.disabled=true;const keep=[ref,bref];clearTimeout(st);clearTimeout(bt);ref=null;bref=null;chatStop();try{await window.__bbDelete()}catch(err){[ref,bref]=keep;console.warn(err);toast(L(["মোছা গেল না। সাইন আউট করে আবার ঢুকে চেষ্টা করো।","Couldn't delete. Sign out, sign in and try again.","मिटा नहीं पाए। साइन आउट करके फिर आओ और कोशिश करो।"]));$("dNo")?.click()}}})}
+/* partner list: names and ids of testers stay in an admin-only document, never in the shared settings */
+let PSAFE=false;const cfgOut=c=>{const x={...c};if(PSAFE)delete x.pairs;return x};
+async function pairsLoad(){if(!owner||!db)return;try{const d=await db.doc("pairs/now").get();PSAFE=true;if(d.exists)CFG.pairs=(d.data().list||[]).map(p=>[p.a,p.b,p.na,p.nb]);else if(CFG.pairs?.length)await pairsSave({...CFG},CFG.pairs)}catch(e){PSAFE=false}}
+async function pairsSave(next,pairs){const old=CFG.pairs||[];try{await db.doc("pairs/now").set({list:pairs.map(p=>({a:p[0],b:p[1],na:p[2]||"",nb:p[3]||""})),at:Date.now()});PSAFE=true}catch(e){PSAFE=false}
+  await db.doc("config/app").set(cfgOut({...next,pairs}));CFG={...next,pairs};const now=new Set(pairs.flatMap(p=>[p[0],p[1]]));
+  for(const id of new Set(old.flatMap(p=>[p[0],p[1]])))if(!now.has(id))try{await db.doc("inbox/"+id).set({wk:wkKey(),pid:"",cid:"",pname:"",pwa:""})}catch(e){}}
+
 /* ================= personal: the learner's own name, goal, likes and what Shreya remembers ================= */
 const firstName=()=>(S.nick||myName||"").trim().split(/\s+/)[0]||"";
 const enName=()=>{for(const x of [S.nick,myName]){const w=String(x||"").trim().split(/\s+/)[0]||"";if(/^[A-Za-z][A-Za-z'-]{1,17}$/.test(w))return w[0].toUpperCase()+w.slice(1).toLowerCase()}return""};
@@ -1183,12 +1236,14 @@ function vHome(){
    ${csNext()>=0&&csStateOf(csNext())==="open"?`<button class="btn full" id="hmCs">${esc(csBtnText(csNext()))}</button>`:nl&&!tom?`<button class="btn full" id="goNext">${esc(t(S.done["0-0"]?"next_lesson":"first_lesson"))} · ${esc(L(UNITS[nl.ui].t))}</button>`:`<a class="btn full" href="#practice">${esc(t(tom?"today_new_done":"all_done"))}</a>`}
   </section>
   ${CFG.announceOn&&CFG.announce?annBox():""}
+  ${S.agree===PRIV?"":privCard()}
   ${S.g?"":`<div class="card"><b>${esc(gLabel())}</b><p class="sm mute" style="margin:4px 0 10px">${esc(L(["এই অনুযায়ী গলা আর কথা ঠিক হবে।","Voices and wording will follow this.","आवाज़ और बोली इसी हिसाब से होगी।"]))}</p>${genderBtns()}</div>`}
   ${goalCard()}
   ${planCard()}
   ${pqCard()}
   ${wotdCard()}
   ${coachCard()}
+  ${instCard()}
   ${CFG.challenge?.on&&CFG.challenge.t?`<div class="card" style="border:2px solid var(--sun)"><p class="kind">${esc(L(["আজকের বিশেষ চ্যালেঞ্জ","Today's special challenge","आज की ख़ास चुनौती"]))}</p><p style="font-size:17px">${esc(CFG.challenge.t)}</p>${S.chDone===CFG.challenge.id?`<span class="badge g">${esc(t("done_b"))}</span>`:`<button class="btn sun s" id="chDone">${ICON("check")}${esc(t("did_it").replace("15","20"))}</button>`}</div>`:""}
   ${S.mission&&!S.mission.done?`<div class="card"><p class="kind">${esc(t("mission"))}</p><p style="font-size:17px">${esc(S.mission.t)}</p><button class="btn sun s" id="missDone">${ICON("check")}${esc(t("did_it"))}</button></div>`:""}
   <div class="card"><div class="row sp"><h3>${esc(t("this_week"))}</h3><span class="chip" style="color:var(--blue)">${ICON("ice")}${esc(t("freeze",S.freezes))}</span></div>
@@ -1209,7 +1264,7 @@ async function board(){
 }
 const COLS=["#2f5bff","#e0592a","#0f9d76","#8a4fd8","#d6336c","#1b7fb8"];
 const lbRow=(r,i)=>`<div class="lb ${r.id===uid?"me":""}"><b class="disp en" style="font-size:18px;color:${i<3?"var(--sunink)":"var(--mute)"}">${num(i+1)}</b><span class="av" style="background:${COLS[i%6]}">${first1(r.name)}</span><span>${esc(r.name)}${r.id===uid?` (${esc(t("you"))})`:""}</span><b class="en">${num(r.wxp||0)} XP</b></div>`;
-function bHome(){bSp();bSave();bPq();bGender($("view"),()=>{render();toast(t("saved_t"))});document.querySelectorAll("[data-cls]").forEach(a=>a.onclick=e=>{e.preventDefault();csStart(csNext())});bCoachCard();coachAI();
+function bHome(){bSp();bSave();bPq();bRel();$("pvOk")&&($("pvOk").onclick=()=>{S.agree=PRIV;save();render()});bGender($("view"),()=>{render();toast(t("saved_t"))});document.querySelectorAll("[data-cls]").forEach(a=>a.onclick=e=>{e.preventDefault();csStart(csNext())});bCoachCard();coachAI();
   $("goNext")&&($("goNext").onclick=()=>startLesson(nextLesson()));
   $("hmCs")&&($("hmCs").onclick=()=>csStart(csNext()));
   $("chDone")&&($("chDone").onclick=()=>{S.chDone=CFG.challenge.id;rec().steps.challenge=1;sfx("ok");addXP(20);render()});
@@ -2149,7 +2204,7 @@ function csSaved(i){try{const x=JSON.parse(localStorage.getItem(CDK)||"null");if
 const csPct=c=>Math.round(c.st/(c.steps.length-1)*100);
 function csBtnText(i){const c=csSaved(i),D=L(["দিন ","Day ","दिन "])+num(i+1);
   if(c)return L(["চালিয়ে যাও","Continue","जारी रखो"])+" · "+D+" · "+num(csPct(c))+"%";
-  return (csDone(i)?L(["৩ স্টারের জন্য আবার করো","Retry for 3 stars","3 स्टार के लिए फिर करो"]):L(["আজকের ক্লাস শুরু করো","Start today's class","आज की क्लास शुरू करो"]))+" · "+D}
+  return (csDone(i)?L(["৩ স্টারের জন্য আবার করো","Retry for 3 stars","3 स्टार के लिए फिर करो"]):rec().steps.course?L(["পরের ক্লাস শুরু করো","Start the next class","अगली क्लास शुरू करो"]):L(["আজকের ক্লাস শুরু করো","Start today's class","आज की क्लास शुरू करो"]))+" · "+D}
 const CPH=[[["শোনো","Listen","सुनो"],["intro","listen","gist"]],[["শেখো","Learn","सीखो"],["words","wq","pron","phr"]],[["বলো","Speak","बोलो"],["line","dict","say"]],[["নিজে বলো","On your own","ख़ुद बोलो"],["free","relisten","done"]]];
 function csPhases(k){const at=CPH.findIndex(p=>p[1].includes(k));return `<ol class="phs">${CPH.map((p,i)=>`<li class="${k==="done"||i<at?"ok":i===at?"on":""}" ${i===at?'aria-current="step"':""}>${k==="done"||i<at?"✓ ":""}${esc(L(p[0]))}</li>`).join("")}</ol>`}
 function csStart(i,fresh_){
@@ -2561,7 +2616,7 @@ function bChat(){if(!chatOn())return;chatStart();const tx=$("chTx");chatPaint();
 const PT_TOPICS=[["Introduce yourselves and talk about your families.","নিজেদের পরিচয় দাও আর পরিবার নিয়ে কথা বলো।","एक-दूसरे का परिचय दो और परिवार के बारे में बात करो।"],["Describe your daily routine and your favourite time of day.","রোজকার রুটিন আর দিনের প্রিয় সময় নিয়ে বলো।","अपनी दिनचर्या और दिन का पसंदीदा समय बताओ।"],["Talk about your work or studies — what you like and what is hard.","কাজ বা পড়াশোনা — কী ভালো লাগে, কী কঠিন।","काम या पढ़ाई — क्या अच्छा लगता है, क्या मुश्किल।"],["Plan a day trip together: where, how, budget.","একসঙ্গে একদিনের ভ্রমণের পরিকল্পনা করো: কোথায়, কীভাবে, বাজেট।","साथ में एक दिन की यात्रा की योजना बनाओ: कहाँ, कैसे, बजट।"],["Talk about a movie, series or cricket match you watched.","দেখা একটা সিনেমা, সিরিজ বা ক্রিকেট ম্যাচ নিয়ে কথা বলো।","देखी हुई किसी फ़िल्म, सीरीज़ या क्रिकेट मैच पर बात करो।"],["Role-play: one is a shopkeeper, one is a customer. Then switch.","অভিনয়: একজন দোকানদার, একজন খদ্দের। তারপর বদলাও।","रोल-प्ले: एक दुकानदार, एक ग्राहक। फिर बदलो।"],["Role-play a job interview. Ask each other three questions.","চাকরির ইন্টারভিউয়ের অভিনয় করো। একে অন্যকে তিনটে প্রশ্ন করো।","नौकरी के इंटरव्यू का रोल-प्ले करो। एक-दूसरे से तीन सवाल पूछो।"],["Talk about your childhood and your best memory.","ছোটবেলা আর সেরা স্মৃতি নিয়ে বলো।","बचपन और सबसे अच्छी याद के बारे में बात करो।"],["Discuss: is social media good or bad? Give reasons.","আলোচনা: সোশ্যাল মিডিয়া ভালো না খারাপ? কারণ দাও।","चर्चा: सोशल मीडिया अच्छा है या बुरा? कारण दो।"],["Talk about your dreams and the next step you'll take.","স্বপ্ন আর পরের পদক্ষেপ নিয়ে বলো।","अपने सपनों और अगले क़दम के बारे में बोलो।"],["Each person tells a funny or surprising story.","দু'জনেই একটা মজার বা অবাক করা ঘটনা বলো।","दोनों एक मज़ेदार या हैरान करने वाली घटना सुनाओ।"],["Discuss a problem in your area and possible solutions.","এলাকার একটা সমস্যা আর তার সমাধান নিয়ে আলোচনা করো।","अपने इलाक़े की एक समस्या और उसके हल पर चर्चा करो।"]];
 const wkKey=()=>addD(today(),-((new Date().getDay()+6)%7));
 const ptTopic=()=>{const n=Math.floor(new Date(wkKey()+"T00:00:00").getTime()/6048e5);return PT_TOPICS[((n%PT_TOPICS.length)+PT_TOPICS.length)%PT_TOPICS.length]};
-const myPair=()=>(CFG.pairs||[]).find(p=>uid&&(p[0]===uid||p[1]===uid));
+const myPair=()=>INBOX&&INBOX.pid?[uid,INBOX.pid,"",INBOX.pname||""]:(CFG.pairs||[]).find(p=>uid&&(p[0]===uid||p[1]===uid));
 function ptCard(){if(!CFG.pairsOn)return"";const p=myPair(),name=p?(p[0]===uid?p[3]:p[2]):"",done=!!(S.pt&&S.pt[wkKey()]),tp=ptTopic();
   return `<div class="card ptc"><div class="row sp"><p class="kind">${esc(L(["এই সপ্তাহের কথা বলার সঙ্গী","This week's speaking partner","इस हफ़्ते का बातचीत साथी"]))}</p>${done?`<span class="badge g">✓ ${esc(L(["হয়ে গেছে","Done","हो गया"]))}</span>`:""}</div>
    ${p?`<div class="row" style="gap:12px;flex-wrap:nowrap;margin:6px 0"><span class="av" style="background:#8a4fd8">${esc((name||"?").slice(0,1).toUpperCase())}</span><div><b style="font-size:18px">${esc(name||L(["তোমার সঙ্গী","Your partner","तुम्हारा साथी"]))}</b><br><span class="sm mute">${esc(chatOn()?L(["অ্যাপেই ইংরেজিতে চ্যাট করো","Chat in English right here","ऐप में ही अंग्रेज़ी में चैट करो"]):L(["অ্যাডমিন তোমাদের যোগাযোগ করিয়ে দেবেন","The admin will connect you","एडमिन तुम दोनों को जोड़ देंगे"]))}</span></div></div>
@@ -3082,14 +3137,15 @@ function vSettings(){
    <p class="lab">${esc(t("s_theme"))}</p>${seg("sTheme",[["auto",esc(t("th_auto"))],["light",esc(t("th_light"))],["dark",esc(t("th_dark"))]],S.theme)}
    <p class="lab">${esc(t("s_digits"))}</p>${seg("sDig",[["en","123"],["bn","১২৩"],["hi","१२३"]],S.digits)}
    <p class="lab">${esc(t("s_size"))}</p>${seg("sSize",[[1,esc(t("sz_n"))],[1.12,esc(t("sz_l"))],[1.25,esc(t("sz_xl"))]],S.size)}</div>
+  ${aboutApp()}
   <div class="card set"><h3>${esc(t("s_data"))}</h3><p class="sm mute">${esc(t(ref?"me_sync":"me_local"))}</p>${window.__bbSignOut&&window.__bbUser?.()?`<p class="sm" style="margin-top:8px">${esc(L(["সাইন ইন: ","Signed in: ","साइन इन: "]))}<b>${esc(window.__bbUser().email||"")}</b></p><button class="btn ghost s" id="sOut" style="margin-top:8px">${esc(L(["সাইন আউট","Sign out","साइन आउट"]))}</button>`:""}
    <button class="btn ghost s" id="sRedo" style="margin-top:8px">${esc(t("redo_onboard"))}</button>
-   <div id="rstBox" style="margin-top:12px"><button class="btn ghost s" id="sReset" style="color:var(--bad);border-color:var(--badbg)">${esc(t("s_reset"))}</button></div></div>`
+   <div id="rstBox" style="margin-top:12px"><button class="btn ghost s" id="sReset" style="color:var(--bad);border-color:var(--badbg)">${esc(t("s_reset"))}</button></div>${delBox()}</div>`
 }
 function bSettings(){
   const segOn=(id,fn)=>$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{fn(b.dataset.v);save();render();toast(t("saved_t"))});
   segOn("sLearn",v=>S.learn=v);segOn("sUi",v=>S.ui=v);segOn("sTheme",v=>S.theme=v);segOn("sDig",v=>S.digits=v);segOn("sSize",v=>S.size=+v);
-  bAbout();bGender($("view"),()=>{const y=scrollY;render();scrollTo(0,y);toast(t("saved_t"))});segOn("sGoal",v=>S.goal=+v);segOn("sIn",v=>S.input=v);document.querySelectorAll("[data-vk]").forEach(b=>b.onclick=()=>{S.vk=b.dataset.vk;S.vkMan=1;save();document.querySelectorAll("[data-vk]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});quiet();sayP("Hello! I'll read every sentence for you in this voice.",{vk:S.vk})});segOn("sRate",v=>S.rate=+v);
+  bAbout();bRel();bGender($("view"),()=>{const y=scrollY;render();scrollTo(0,y);toast(t("saved_t"))});segOn("sGoal",v=>S.goal=+v);segOn("sIn",v=>S.input=v);document.querySelectorAll("[data-vk]").forEach(b=>b.onclick=()=>{S.vk=b.dataset.vk;S.vkMan=1;save();document.querySelectorAll("[data-vk]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});quiet();sayP("Hello! I'll read every sentence for you in this voice.",{vk:S.vk})});segOn("sRate",v=>S.rate=+v);
   document.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>{S.persona=b.dataset.pp;save();render();toast(t("saved_t"))});
   $("sTest").onclick=()=>say("Hello! I'm here to help you speak English with confidence.");
   $("sAuto").onchange=e=>{S.autoplay=e.target.checked;save()};$("sSfx").onchange=e=>{S.sfx=e.target.checked;save();if(S.sfx)sfx("ok")};
@@ -3100,7 +3156,7 @@ function bSettings(){
   $("sRedo").onclick=()=>{S.onboarded=false;S.langSet=false;ob=0;save();render()};
   $("sReset").onclick=()=>{$("rstBox").innerHTML=`<p style="color:var(--bad);font-weight:600">${esc(t("reset_confirm"))}</p><div class="row"><button class="btn bad s" id="rYes">${esc(t("yes_reset"))}</button><button class="btn ghost s" id="rNo">${esc(t("cancel"))}</button></div>`;
     $("rNo").onclick=()=>render();
-    $("rYes").onclick=()=>{const keep={g:S.g,vkMan:S.vkMan,about:S.about,learn:S.learn,ui:S.ui,digits:S.digits,theme:S.theme,size:S.size,vk:S.vk,rate:S.rate,autoplay:S.autoplay,sfx:S.sfx,input:S.input,nick:S.nick,persona:S.persona,goal:S.goal,onboarded:true,langSet:true,use:S.use,fb:S.fb,pt:S.pt,wa:S.wa,dob:S.dob,waShare:S.waShare,profDone:S.profDone,met:S.met,about:S.about,chatSeen:S.chatSeen,own:S.own};S=Object.assign(fresh(),keep);CD=null;RVS=null;csDrop();save();location.hash="#home";render()}};
+    $("rYes").onclick=()=>{const keep={agree:S.agree,dob:S.dob,g:S.g,vkMan:S.vkMan,about:S.about,learn:S.learn,ui:S.ui,digits:S.digits,theme:S.theme,size:S.size,vk:S.vk,rate:S.rate,autoplay:S.autoplay,sfx:S.sfx,input:S.input,nick:S.nick,persona:S.persona,goal:S.goal,onboarded:true,langSet:true,use:S.use,fb:S.fb,pt:S.pt,wa:S.wa,dob:S.dob,waShare:S.waShare,profDone:S.profDone,met:S.met,about:S.about,chatSeen:S.chatSeen,own:S.own};S=Object.assign(fresh(),keep);CD=null;RVS=null;csDrop();save();location.hash="#home";render()}};
 }
 
 /* ================= admin portal (owner only) ================= */
@@ -3186,7 +3242,7 @@ async function autoPair(rows){if(CFG.autoPair===false||!db)return;const wk=wkKey
   const first=n=>String(n||"").trim().split(/\s+/)[0].slice(0,20),act=rows.filter(r=>r.lastTs&&Date.now()-r.lastTs<14*864e5&&!(r.x&&r.x.dob&&ageOf(r.x.dob)<18)).sort((a,b)=>b.cdn-a.cdn||b.xp-a.xp),pairs=[];
   for(let i=0;i+1<act.length;i+=2)pairs.push([act[i].id,act[i+1].id,first(act[i].name),first(act[i+1].name)]);
   if(!pairs.length)return;const next={...CFG,pairs,pairsOn:true,pairWk:wk};
-  try{await db.doc("config/app").set(next);CFG=next;await writeInbox(pairs,rows);toast(`AI এই সপ্তাহের ${pairs.length}টা সঙ্গী-জোড়া বানিয়েছে`)}catch(e){}}
+  try{await pairsSave(next,pairs);await writeInbox(pairs,rows);toast(`AI এই সপ্তাহের ${pairs.length}টা সঙ্গী-জোড়া বানিয়েছে`)}catch(e){}}
 async function admAI(kind,rows){const out=$("aiOut");if(!AI){out.innerHTML='<p class="sm mute">AI এখন চালু নেই।</p>';return}out.innerHTML='<p class="sm mute">AI বিশ্লেষণ করছে…</p>';
   const data=kind==="fb"?rows.flatMap(r=>r.fb.map(f=>`${r.name} (${f.s||"-"}★): ${String(f.t||"").slice(0,200)}`)).slice(-60).join("\n"):rows.map(r=>`${r.name}: active ${r.active}d, streak ${r.streak}, course days ${r.cdn}, minutes ${r.min}, last seen ${r.lastTs?Math.round((Date.now()-r.lastTs)/864e5)+"d ago":"never"}, listening ${r.lis?r.lis.toFixed(1):"-"}/3, checks ${r.checks}, wpm ${r.wl?r.wl.wpm:"-"}`).join("\n");
   try{const r=await AI.json(kind==="fb"?`You help the owner of an English-speaking app for Bengali/Hindi speakers. Summarise this tester feedback in Bengali: top 3 themes (with counts), what testers love, the 3 most important fixes. Be concise. Feedback:\n${data||"none"}\nReply only JSON: {"summary": string}`:`You help the owner of an English-speaking test app. In Bengali, give: 1) a 2-line overall verdict, 2) who needs attention (names + why + a suggested encouraging WhatsApp message in simple Bengali), 3) who is doing great, 4) one product suggestion. Be concise. Tester data:\n${data||"none"}\nReply only JSON: {"summary": string}`,{modelTier:"default",cache:false});
@@ -3206,7 +3262,7 @@ function admPartners(rows){
 }
 function bPartners(rows){
   const first=n=>String(n||"").trim().split(/\s+/)[0].slice(0,20);
-  const saveP=async(pairs,on)=>{const next={...CFG,pairs,pairsOn:on??CFG.pairsOn,pairWk:wkKey()};try{await db.doc("config/app").set(next);CFG=next;await writeInbox(pairs,rows);toast("সেভ হয়েছে");render()}catch(e){toast("সেভ করা গেল না")}};
+  const saveP=async(pairs,on)=>{const next={...CFG,pairs,pairsOn:on??CFG.pairsOn,pairWk:wkKey()};try{await pairsSave(next,pairs);await writeInbox(pairs,rows);toast("সেভ হয়েছে");render()}catch(e){toast("সেভ করা গেল না")}};
   $("pOn").onchange=e=>saveP(CFG.pairs||[],e.target.checked);
   $("pAuto").onclick=()=>{const sorted=[...rows].sort((a,b)=>b.cdn-a.cdn||b.xp-a.xp),pairs=[];for(let i=0;i+1<sorted.length;i+=2)pairs.push([sorted[i].id,sorted[i+1].id,first(sorted[i].name),first(sorted[i+1].name)]);saveP(pairs,true)};
   $("pClear").onclick=()=>saveP([],CFG.pairsOn);
@@ -3282,7 +3338,7 @@ function bControl(){
   $("cSave").onclick=async e=>{const b=e.currentTarget;const n=(id,d,lo,hi)=>{const v=parseInt(String($(id).value).replace(/[০-৯]/g,c=>"০১২৩৪৫৬৭৮৯".indexOf(c)),10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))};
     const next={...CFG,newcap:cap,minTesters:n("cMin",3,1,500),passPct:n("cPct",70,1,100),minWpm:n("cWpm",90,10,300),features:{talk:$("fTalk").checked,ai:$("fAi").checked,league:$("fLeague").checked,diary:$("fDiary").checked,gift:$("fGift").checked}};
     b.disabled=true;b.textContent="সেভ হচ্ছে…";
-    try{await db.doc("config/app").set(next);CFG=next;toast("সেভ হয়েছে — সবার জন্য চালু");render()}catch(err){b.disabled=false;b.textContent="সব টেস্টারের জন্য সেভ করুন";toast("সেভ করা গেল না")}};
+    try{await db.doc("config/app").set(cfgOut(next));CFG=next;toast("সেভ হয়েছে — সবার জন্য চালু");render()}catch(err){b.disabled=false;b.textContent="সব টেস্টারের জন্য সেভ করুন";toast("সেভ করা গেল না")}};
 }
 function admAnnounce(){
   return `<div class="card set"><h3>সবার হোম পেজে ঘোষণা</h3><p class="sm mute">যেমন: "এই সপ্তাহে যে সবচেয়ে বেশি XP পাবে, তাকে পুরস্কার!" বা "রবিবার সন্ধ্যা ৭টায় সবাই ফ্লুয়েন্সি চেক দিন।"</p>
@@ -3295,7 +3351,7 @@ function admAnnounce(){
 function bAnnounce(){
   $("aSave").onclick=async e=>{const b=e.currentTarget;const ct=$("cTxt").value.trim(),old=CFG.challenge||{};
     const next={...CFG,announce:$("aTxt").value.trim(),announceOn:$("aOn").checked,challenge:{t:ct,on:$("cOn").checked&&!!ct,id:ct!==old.t?String(Date.now()):(old.id||String(Date.now()))}};
-    b.disabled=true;try{await db.doc("config/app").set(next);CFG=next;toast("প্রকাশ হয়েছে");render()}catch(err){b.disabled=false;toast("সেভ করা গেল না")}};
+    b.disabled=true;try{await db.doc("config/app").set(cfgOut(next));CFG=next;toast("প্রকাশ হয়েছে");render()}catch(err){b.disabled=false;toast("সেভ করা গেল না")}};
 }
 function admData(rows){
   return `<div class="card"><h3>টেস্টারদের ডেটা ডাউনলোড</h3><p class="sm mute">সব টেস্টারের নাম, দিন, সক্রিয় দিন, স্ট্রিক, পাঠ, XP আর প্রথম ও শেষ ফ্লুয়েন্সি চেক — একটা CSV ফাইলে, Excel বা Google Sheets-এ খোলা যাবে।</p><button class="btn" id="dCsv" style="margin-top:10px">CSV ডাউনলোড (${num(rows.length)} জন)</button><p id="dMsg" class="sm mute" style="margin-top:8px"></p></div>
