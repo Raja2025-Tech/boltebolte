@@ -147,6 +147,26 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .wd2{padding:1px 5px;border-radius:5px;margin:1px;display:inline-block}
 .wd2.y{background:var(--okbg);color:var(--ok)}.wd2.n{background:var(--badbg);color:var(--bad);text-decoration:underline dotted;text-underline-offset:3px}
 .vkopts{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.vkopts .opt{display:flex;justify-content:space-between;align-items:center;gap:8px}.vkopts .opt svg{width:18px;height:18px}.vkopts .opt.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset;color:var(--blue);font-weight:700}
+.top .row{flex-wrap:nowrap}.top .chip{white-space:nowrap}
+@media(max-width:400px){.brand{font-size:19px;gap:6px}.brand .bm{width:26px;height:26px}.top .chip{padding-inline:10px}}
+.sec{margin:22px 0 10px;font-size:17px}
+.plan{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.plan a{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 12px;border-radius:16px;border:1.5px solid var(--line);text-decoration:none;color:inherit}
+.plan .pn{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--en);background:var(--line);color:var(--mute)}.plan .pn svg{width:17px;height:17px}
+.plan .pt{flex:1;min-width:0;display:grid;line-height:1.4}.plan .pi{flex:none;color:var(--mute)}.plan .pi svg{width:20px;height:20px}
+.plan .on a{border-color:var(--blue);background:var(--bluebg)}.plan .on .pn{background:var(--blue);color:#fff}.plan .on .pi{color:var(--blue)}
+.plan .ok .pn{background:var(--okbg);color:var(--ok)}.plan .ok b{color:var(--mute);font-weight:600}
+.phs{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0;padding:0}
+.phs li{border-top:4px solid var(--line);padding-top:5px;font-size:12.5px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phs .on{border-color:var(--blue);color:var(--blue);font-weight:700}.phs .ok{border-color:var(--ok);color:var(--ok)}
+.fold>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;min-height:28px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;margin:0 4px 4px 0}.fold[open]>summary::after{transform:rotate(225deg);margin:4px 4px 0 0}
+.fold.lv>summary>span:first-child{flex:1}.fold[open]>summary{margin-bottom:10px}
+.tile{min-height:132px}
+.card .say{gap:10px;padding:12px}.card .say .spk{width:46px;height:46px}.card .say .spk.sl{width:38px;height:38px}
+.tiles>.tile:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
+.tin{width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:16px}
 .btn.did{box-shadow:inset 0 0 0 2px var(--ok,#14a05a)}
 .wd2.o{background:#fff3d6;color:#8a5a00}
 .wd2.x{background:var(--badbg);color:var(--bad);text-decoration:line-through}
@@ -237,7 +257,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .spk{background:var(--grad);border-radius:18px}
 .pbar{height:14px;background:var(--line)}
 .pbar i{background:linear-gradient(90deg,#10a36b,#34d399)}
-.kind{font-family:var(--en);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.kind{font-family:var(--en);font-size:12.5px;color:var(--blue)}
 .badge{font-family:var(--en)}
 .alert{border-radius:22px;box-shadow:var(--shadow)}
 /* mascot */
@@ -272,7 +292,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .ptc{background:linear-gradient(180deg,var(--card),var(--bluebg))}
 .cdrow{border-radius:14px}
 .cdnum{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:800 15px var(--en);background:var(--bluebg);color:var(--blue);flex:none;margin-right:12px}
-.cdnum.done{background:var(--okbg);color:var(--ok)}
+.cdnum.fin{background:var(--okbg);color:var(--ok)}
 .cdnum.lock{background:var(--line);color:var(--mute)}
 body.focus .tabbar{display:none}body.focus{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .chhd{display:flex;align-items:center;gap:10px;margin-top:4px}.chhd .back{margin:0}
@@ -445,7 +465,7 @@ league:["সাপ্তাহিক লিগ","Weekly league","साप्त
 league_na:["লিগ এখানে দেখা যাচ্ছে না।","The league isn't available here.","लीग यहाँ नहीं दिख रही।"],
 league_few:["আরও টেস্টার যোগ দিলে এখানে প্রতিযোগিতা জমবে।","More testers will turn this into a race.","और टेस्टर जुड़ेंगे तो मुकाबला जमेगा।"],
 you:["তুমি","you","तुम"],tester:["টেস্টার","Tester","टेस्टर"],
-path_t:["শেখার পথ","Learning path","सीखने का रास्ता"],
+path_t:["গ্রামার পাঠ","Grammar lessons","ग्रामर पाठ"],
 path_sub:["6টা ইউনিট, 24টা পাঠ। আগের পাঠে ৩ স্টার (★★★) পেলেই পরেরটা খুলবে।","6 units, 24 lessons. Get 3 stars (★★★) on a lesson to open the next.","6 यूनिट, 24 पाठ। पिछले पाठ में 3 स्टार (★★★) लाओ तो अगला खुलेगा।"],
 unit:["ইউনিট","Unit","यूनिट"],start:["শুরু","Start","शुरू"],
 prev_first:["আগের পাঠে ৩ স্টার পেলে খুলবে","Get 3 stars on the previous lesson first","पिछले पाठ में 3 स्टार लाओ तो खुलेगा"],
@@ -525,7 +545,7 @@ ai_na_talk:["AI সঙ্গী এখন চালু নেই — একট�
 slow_send:["একটু থেমে আবার পাঠাও","Wait a moment and send again","थोड़ा रुककर फिर भेजो"],ai_resend:["AI এখন উত্তর দিল না, আবার পাঠাও","The AI didn't respond — send again","AI ने जवाब नहीं दिया, फिर भेजो"],
 total_xp:["মোট XP","Total XP","कुल XP"],best_streak:["সেরা স্ট্রিক","Best streak","सबसे लंबी स्ट्रीक"],lessons_done:["পাঠ শেষ","Lessons done","पाठ पूरे"],
 owner_btn:["টেস্টারদের ফল ও পাবলিশ সিদ্ধান্ত","Testers' results & publish decision","टेस्टर नतीजे और पब्लिश फ़ैसला"],new_monday:["প্রতি সোমবার নতুন","Resets every Monday","हर सोमवार नया"],badges:["ব্যাজ","Badges","बैज"],
-day_of:["দিন {0}/30","Day {0}/30","दिन {0}/30"],
+day_of:["কোর্সে {0}/120 দিন শেষ","{0}/120 course days done","कोर्स में {0}/120 दिन पूरे"],
 settings:["সেটিংস","Settings","सेटिंग्स"],rv_t:["মনে রাখো (রিভিশন)","Remember (review)","याद रखो (रिवीज़न)"],rv_d:["কোর্সে শেখা শব্দ-বাক্য ঠিক সময়ে আবার","Course words and sentences, at the right time","कोर्स के शब्द-वाक्य सही समय पर"],ls_t:["টানা শোনো","Keep listening","लगातार सुनो"],ls_d:["শেখা কথোপকথন — কান তৈরি করো","Learned conversations — train your ear","सीखी बातचीत — कान तैयार करो"],s_profile:["প্রোফাইল","Profile","प्रोफ़ाइल"],s_name:["নাম","Name","नाम"],s_me:["আমি","I am","मैं"],
 s_lang:["ভাষা","Language","भाषा"],s_learn:["কোন ভাষা থেকে ইংরেজি শিখছি","Learning English from","किस भाषा से अंग्रेज़ी सीख रहा हूँ"],s_ui:["অ্যাপের ভাষা","App language","ऐप की भाषा"],
 s_look:["দেখতে কেমন","Appearance","दिखावट"],s_theme:["থিম","Theme","थीम"],th_auto:["ফোনের মতো","Match phone","फ़ोन जैसा"],th_light:["লাইট","Light","लाइट"],th_dark:["ডার্ক","Dark","डार्क"],
@@ -553,7 +573,7 @@ ob_who:["তুমি কে?","Who are you?","तुम कौन हो?"],ob_
 ob_time:["রোজ কতটা সময়?","How much time a day?","रोज़ कितना समय?"],ob_time_sub:["ছোট লক্ষ্য, কিন্তু রোজ — এটাই আসল কৌশল।","Small, but every day — that's the real trick.","छोटा लक्ष्य, पर रोज़ — यही असली तरीका है।"],
 g5:["হালকা","Light","हल्का"],g10:["ঠিকঠাক — বেশিরভাগ এটাই নেয়","Steady — most people pick this","ठीक-ठाक — ज़्यादातर यही चुनते हैं"],g15:["জোরদার","Intense","ज़ोरदार"],
 ob_next:["এগিয়ে চলো","Continue","आगे बढ़ो"],ob_go:["শুরু করি","Let's start","शुरू करें"],
-tab_home:["হোম","Home","होम"],tab_path:["পাঠ","Path","पाठ"],tab_practice:["অনুশীলন","Practice","अभ्यास"],tab_talk:["কথা বলো","Talk","बात करो"],tab_me:["আমি","Me","मैं"],
+tab_home:["হোম","Home","होम"],tab_path:["কোর্স","Course","कोर्स"],tab_practice:["অনুশীলন","Practice","अभ्यास"],tab_talk:["কথা বলো","Talk","बात करो"],tab_me:["আমি","Me","मैं"],
 back_practice:["অনুশীলন","Practice","अभ्यास"],back_me:["আমি","Me","मैं"],
 res_t:["টেস্টারদের ফল","Testers' results","टेस्टर नतीजे"],
 res_rule:["পাবলিশের নিয়ম: <b>অন্তত 3 জন টেস্টার</b>, তাদের <b>70% বা বেশি</b> জনের দিন 1-এর পর লেভেল অন্তত 1 বেড়েছে <i>এবং</i> শেষ চেকে মিনিটে 90+ শব্দ।","Publish rule: <b>at least 3 testers</b>, and <b>70% or more</b> of them up at least 1 level since day 1 <i>and</i> 90+ words a minute on their latest check.","पब्लिश का नियम: <b>कम से कम 3 टेस्टर</b>, और उनमें से <b>70% या ज़्यादा</b> का लेवल दिन 1 से कम से कम 1 बढ़ा हो <i>और</i> आख़िरी चेक में 90+ शब्द प्रति मिनट।"],
@@ -798,7 +818,7 @@ addEventListener("pagehide",flushCloud);document.addEventListener("visibilitycha
   uid=U?await U.id?.():null;
   if(db&&uid){
     ref=db.doc("testers/"+uid);bref=db.doc("board/"+uid);
-    try{const snap=await ref.get();if(snap.exists){const c=JSON.parse(JSON.stringify(snap.data()));const localNewer=S.own===uid&&(S.lt||0)>(c.lt||0)+1000&&S.onboarded;if(!localNewer){S=migrate(c);applyLook()}}ready=true;save()}catch(e){ref=null;bref=null;ready=true}
+    try{const snap=await ref.get();if(snap.exists){const c=JSON.parse(JSON.stringify(snap.data()));const localNewer=!S.unsync&&S.own===uid&&(S.lt||0)>(c.lt||0)+1000&&S.onboarded;if(!localNewer){S=migrate(c);applyLook()}}else if(S.own&&S.own!==uid){S=fresh();applyLook()}delete S.unsync;ready=true;save()}catch(e){ref=null;bref=null;if(S.own&&S.own!==uid)S=fresh();if(!S.onboarded)S.unsync=1;ready=true}
   }else ready=true;
   if(db){try{const c=await db.doc("config/app").get();if(c.exists){const d=c.data();CFG={...CFG,...JSON.parse(JSON.stringify(d)),features:{...CFG.features,...(d.features||{})}}}}catch(e){}AI=CFG.features.ai?AIraw:null}
   if(db&&uid){try{const ib=await db.doc("inbox/"+uid).get();if(ib.exists)INBOX=JSON.parse(JSON.stringify(ib.data()))}catch(e){}}
@@ -833,7 +853,7 @@ const chunkDue=()=>CHUNKS.map((c,i)=>i).filter(i=>{const s=S.chunks[i];return s&
 const chunkNew=()=>CHUNKS.map((c,i)=>i).filter(i=>!S.chunks[i]);
 const needCheck=()=>S.checks.length===0||(dayN()>=14&&S.checks.length<2)||(dayN()>=30&&S.checks.length<3)||(dayN()>=60&&S.checks.length<4)||(dayN()>=90&&S.checks.length<5);
 const BADGES=[
-[["প্রথম পাঠ","First lesson","पहला पाठ"],()=>lessonsDone()>=1],[["8টা পাঠ","8 lessons","8 पाठ"],()=>lessonsDone()>=8],[["সব 24 পাঠ","All 24 lessons","सभी 24 पाठ"],()=>lessonsDone()>=24],
+[["প্রথম ক্লাস","First class","पहली क्लास"],()=>csCount()>=1],[["30 দিনের ক্লাস","30 classes","30 दिन की क्लास"],()=>csCount()>=30],[["পুরো 120 দিন","All 120 days","पूरे 120 दिन"],()=>csCount()>=120],
 [["3 দিন টানা","3-day streak","3 दिन लगातार"],()=>bestStreak()>=3],[["7 দিন টানা","7-day streak","7 दिन लगातार"],()=>bestStreak()>=7],[["30 দিন টানা","30-day streak","30 दिन लगातार"],()=>bestStreak()>=30],
 [["500 XP","500 XP","500 XP"],()=>(S.xp||0)>=500],[["AI-র সাথে 20 কথা","20 AI replies","AI से 20 बातें"],()=>(S.talkTurns||0)>=20],[["3 সেকেন্ডে উত্তর ×10","10 answers under 3s","3 सेकंड में जवाब ×10"],()=>(S.fast||0)>=10],
 [["সব 9 উচ্চারণ","All 9 sounds","सभी 9 उच्चारण"],()=>PAIRS.every((p,i)=>(S.sound?.[i]?.ok||0)>0)],[["ডায়েরি 5 দিন","5 diary days","5 दिन डायरी"],()=>(S.diary||[]).length>=5],[["20টা চাংক মনে","20 phrases learned","20 चंक याद"],()=>Object.values(S.chunks||{}).filter(c=>c.box>=2).length>=20]];
@@ -844,8 +864,8 @@ function quests(){const r=rec();return[
  ["chat",t("q3"),Math.min(1,(r.talk||0)/3),num(Math.min(r.talk||0,3))+"/"+num(3)]]}
 
 /* ================= shell ================= */
-const TABS=[["home","tab_home","home"],["path","tab_path","path"],["practice","tab_practice","gym"],["talk","tab_talk","chat"],["me","tab_me","me"]];
-const SUB=["speed","sound","bank","chunks","diary","check"];
+const TABS=[["home","tab_home","home"],["course","tab_path","path"],["practice","tab_practice","gym"],["talk","tab_talk","chat"],["me","tab_me","me"]];
+const SUB=["path","speed","sound","bank","chunks","diary","check"];
 function head(){const s=streak();$("cStreak").innerHTML=(s?ICON("flame"):ICON("flameG"))+num(s);$("cXp").innerHTML=ICON("bolt")+num(S.xp||0)}
 let route="home";
 function render(){
@@ -858,13 +878,13 @@ function render(){
   if(S.met&&route==="meet")route="home";
   if(typeof stopPlay==="function")stopPlay();
   document.body.classList.toggle("focus",route==="cday"||route==="review"||route==="chat"||route==="meet");
-  const base=["course","cday","review","listen"].includes(route)?"path":SUB.includes(route)?"practice":(route==="results"||route==="settings"||route==="admin")?"me":(route==="coach"||route==="chat")?"talk":route;
+  const base=["course","cday","review","listen"].includes(route)?"course":SUB.includes(route)?"practice":(route==="results"||route==="settings"||route==="admin")?"me":(route==="coach"||route==="chat")?"talk":route;
   const due=chunkDue().length;
   $("tabs").innerHTML=TABS.map(([k,lab,ic])=>`<a href="#${k}" class="${k===base?"on":""}" ${k===base?'aria-current="page"':""}>${ICON(ic)}<span>${esc(t(lab))}</span>${k==="practice"&&due?`<span class="dot">${num(Math.min(due,99))}</span>`:""}</a>`).join("");
   typeDone=null;
   $("view").innerHTML=V[route][0]();labelStack();V[route][1]();chatPaint();
 }
-addEventListener("hashchange",()=>{if(cur&&D)D.stop().catch(()=>{});if(LP&&!$("ov").hidden){closeLesson();scrollTo(0,0);return}render();scrollTo(0,0)});
+addEventListener("hashchange",()=>{if(cur&&D)D.stop().catch(()=>{});if(LP&&!$("ov").hidden){closeLesson();scrollTo(0,0);return}if(location.hash==="#review"&&RVS&&RVS.pos>=RVS.list.length)RVS=null;render();scrollTo(0,0)});
 const back=(to="practice")=>`<a class="back" href="#${to}">${ICON("back")}${esc(to==="me"?t("back_me"):to==="practice"?t("back_practice"):["home","path","talk"].includes(to)?t("tab_"+to):t("back_practice"))}</a>`;
 
 /* ================= onboarding ================= */
@@ -911,6 +931,20 @@ function openOnboard(){
 
 function labelStack(root=document){root.querySelectorAll("table.stack").forEach(tb=>{const hs=[...tb.rows[0].cells].map(c=>c.textContent);[...tb.tBodies[0]?.rows||[]].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||""))})}
 /* ================= home ================= */
+/* today's plan: what to do, in order; the first unfinished row is the one to tap */
+function dayPlan(){const st=rec().steps,nx=csNext(),R=[],due=rvDue().length,known=Object.keys(S.rv||{}).length;
+  if(needCheck())R.push({ic:"gauge",t:t(S.checks.length?"check_due":"check_first"),d:t(S.checks.length?"check_sub1":"check_sub0"),h:"#check",ok:0});
+  if(nx>=0||st.course)R.push({ic:"path",t:L(["আজকের ক্লাস","Today's class","आज की क्लास"]),d:st.course&&nx>=0&&csDone(nx)?L(["৩ স্টার পেলে পরের দিন খুলবে — আর একবার করো","3 stars open the next day — try once more","3 स्टार पर अगला दिन खुलेगा — एक बार और करो"]):st.course?L(["আজকেরটা হয়ে গেছে — চাইলে আরও এগোও","Done for today — go further if you like","आज की हो गई — चाहो तो आगे बढ़ो"]):L(["দিন ","Day ","दिन "])+dig(nx+1)+" · "+ttl(COURSE[nx])+L([" · প্রায় ২০ মিনিট"," · about 20 min"," · लगभग 20 मिनट"]),h:"#course",cls:1,ok:!!st.course});
+  if(known)R.push({ic:"cards",t:L(["রিভিশন","Review","रिवीज़न"]),d:due?L([`${due}টা ফিরে এসেছে · ৫ মিনিট`,`${due} came back · 5 min`,`${due} लौट आए · 5 मिनट`]):L(["আজ আর কিছু বাকি নেই","Nothing left for today","आज कुछ बाक़ी नहीं"]),h:"#review",ok:!due});
+  if(known)R.push({ic:"spk",t:L(["টানা শোনো","Keep listening","लगातार सुनो"]),d:L(["শেখা কথোপকথন · হাঁটতে হাঁটতেও চলে","Conversations you know · even on a walk","सीखी बातचीत · टहलते हुए भी"]),h:"#listen",ok:!!st.listen});
+  const un=chatUnread(),pr=CFG.pairsOn&&myPair();
+  R.push({ic:"chat",t:L(["কারও সঙ্গে কথা বলো","Talk with someone","किसी से बात करो"]),d:un?L([pName()+" মেসেজ পাঠিয়েছে",pName()+" sent you a message",pName()+" ने मैसेज भेजा है"]):pr?L([pName()+" অথবা AI-র সঙ্গে · ৫ মিনিট",pName()+" or the AI · 5 min",pName()+" या AI के साथ · 5 मिनट"]):L(["AI-র সঙ্গে যেকোনো একটা পরিস্থিতি · ৫ মিনিট","Any situation with the AI · 5 min","AI के साथ कोई एक स्थिति · 5 मिनट"]),h:un?"#chat":"#talk",ok:!!(st.talk||st.partner||st.chat),un});
+  return R}
+function planCard(){const R=dayPlan(),cur=R.findIndex(r=>!r.ok),done=R.filter(r=>r.ok).length;
+  return `<div class="card"><div class="row sp"><h3>${esc(L(["আজকের পরিকল্পনা","Today's plan","आज की योजना"]))}</h3><span class="sm mute en">${num(done)}/${num(R.length)}</span></div>
+   <ol class="plan">${R.map((r,i)=>`<li class="${r.ok?"ok":i===cur?"on":""}"><a href="${r.h}" ${r.cls&&!r.ok?'data-cls="1"':""}><span class="pn">${r.ok?ICON("check"):num(i+1)}</span><span class="pt"><b>${esc(r.t)}</b><span class="sm mute">${esc(r.d).replace(/[০-৯]/g,c=>dig("০১২৩৪৫৬৭৮৯".indexOf(c)))}</span></span>${r.ic==="chat"?`<span class="nb" id="ptChatN" ${r.un?"":"hidden"}>${num(r.un||0)}</span>`:""}<span class="pi">${ICON(r.ic)}</span></a></li>`).join("")}</ol>
+   ${cur<0?`<p class="sm" style="margin:10px 0 0;color:var(--ok);font-weight:600">${esc(L(["আজকের সব কাজ শেষ। দারুণ! কাল আবার দেখা হবে।","Everything done for today. Great! See you tomorrow.","आज का सब काम पूरा। शाबाश! कल फिर मिलेंगे।"]))}</p>`:""}</div>`}
+
 function vHome(){
   const r=rec(),g=goalXP(),pct=Math.min(1,(r.xp||0)/g),nl=nextLesson(),rk=rank(),s=streak(),Cc=2*Math.PI*44;
   const name=S.nick||myName||"",hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
@@ -920,25 +954,16 @@ function vHome(){
    <h2>${esc(pct>=1?t("goal_done"):s?t("keep_streak",s):t("start_today"))}</h2>
    <p class="sm">${esc(rk.name)}${rk.next?" · "+esc(t("to_rank",rk.next[1],rk.next[0]-(S.xp||0))):""}</p></div>
    <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.25)" stroke-width="10" fill="none"/><circle cx="50" cy="50" r="44" stroke="#ffc83d" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${Cc.toFixed(1)}" stroke-dashoffset="${(Cc*(1-pct)).toFixed(1)}"/></svg><b class="en">${num(r.xp||0)}<span>/ ${num(g)} XP</span></b></div>
-   ${csNext()>=0&&csStateOf(csNext())==="open"?`<button class="btn full" id="hmCs">${esc(csDone(csNext())?L(["৩ স্টারের জন্য আবার করো","Retry for 3 stars","3 स्टार के लिए फिर करो"]):L(["আজকের ক্লাস শুরু করো","Start today's class","आज की क्लास शुरू करो"]))} · ${esc(L(["দিন ","Day ","दिन "]))}${num(csNext()+1)}</button>`:nl&&!tom?`<button class="btn full" id="goNext">${esc(t(S.done["0-0"]?"next_lesson":"first_lesson"))} · ${esc(L(UNITS[nl.ui].t))}</button>`:`<a class="btn full" href="#practice">${esc(t(tom?"today_new_done":"all_done"))}</a>`}
+   ${csNext()>=0&&csStateOf(csNext())==="open"?`<button class="btn full" id="hmCs">${esc(csBtnText(csNext()))}</button>`:nl&&!tom?`<button class="btn full" id="goNext">${esc(t(S.done["0-0"]?"next_lesson":"first_lesson"))} · ${esc(L(UNITS[nl.ui].t))}</button>`:`<a class="btn full" href="#practice">${esc(t(tom?"today_new_done":"all_done"))}</a>`}
   </section>
-  ${(()=>{const nx=csNext(),n=csCount(),dueR=rvDue().length,st=nx>=0?csStateOf(nx):"all";return `<div class="card" style="border:2px solid var(--blue)"><div class="row sp"><p class="kind">${esc(L(["১২০ দিনের কোর্স · শুনে বোঝো, বলে শেখো","120-day course · listen, understand, speak","120 दिन का कोर्स · सुनो, समझो, बोलो"]))}${nx>=0?` · ${esc(L(LEVELS[lvOf(nx)][2]).split(" · ")[0])}`:""}</p><span class="sm mute en">${num(n)}/${num(COURSE.length)}</span></div>
-   ${nx>=0?`<h3 style="font-size:20px">${esc(L(["দিন ","Day ","दिन "]))}${num(nx+1)} · ${esc(ttl(COURSE[nx]))}</h3>`:`<h3>${esc(L(["কোর্স শেষ!","Course complete!","कोर्स पूरा!"]))}</h3>`}
-   <div class="bar b" style="margin:8px 0 12px"><i style="width:${(n/COURSE.length*100).toFixed(0)}%"></i></div>
-   <div class="row"><a class="btn ghost s" href="#course">${esc(L(["১২০ দিনের পরিকল্পনা","120-day plan","120 दिन की योजना"]))}</a>${dueR?`<a class="btn sun s" href="#review">${ICON("cards")}${esc(L(["রিভিশন","Review","रिवीज़न"]))} · ${num(dueR)}</a>`:""}<a class="btn ghost s" href="#listen">${esc(L(["টানা শোনো","Listen","सुनो"]))}</a></div></div>`})()}
-  ${coachCard()}
   ${CFG.announceOn&&CFG.announce?annBox():""}
-  ${ptCard()}
+  ${planCard()}
+  ${coachCard()}
   ${CFG.challenge?.on&&CFG.challenge.t?`<div class="card" style="border:2px solid var(--sun)"><p class="kind">${esc(L(["আজকের বিশেষ চ্যালেঞ্জ","Today's special challenge","आज की ख़ास चुनौती"]))}</p><p style="font-size:17px">${esc(CFG.challenge.t)}</p>${S.chDone===CFG.challenge.id?`<span class="badge g">${esc(t("done_b"))}</span>`:`<button class="btn sun s" id="chDone">${ICON("check")}${esc(t("did_it").replace("15","20"))}</button>`}</div>`:""}
-  ${needCheck()?`<div class="alert"><div><b>${esc(t(S.checks.length?"check_due":"check_first"))}</b><br><span class="sm">${esc(t(S.checks.length?"check_sub1":"check_sub0"))}</span></div><a class="btn s" href="#check">${esc(t("take_check"))}</a></div>`:""}
-  ${tom&&nl?`<div class="card row sp" style="flex-wrap:nowrap"><div style="flex:1"><b>${esc(t("opens_tom"))}:</b> ${esc(L(UNITS[nl.ui].t))} · ${esc(L(nl.n))}<br><span class="sm mute">${esc(t("newcap_note",CFG.newcap))}</span></div><span class="qi">${ICON("lock")}</span></div>`:""}
   ${S.mission&&!S.mission.done?`<div class="card"><p class="kind">${esc(t("mission"))}</p><p style="font-size:17px">${esc(S.mission.t)}</p><button class="btn sun s" id="missDone">${ICON("check")}${esc(t("did_it"))}</button></div>`:""}
-  <div class="card"><h3>${esc(t("quests"))}</h3>${quests().map(([ic,q,p,lab])=>`<div class="quest"><span class="qi">${ICON(ic)}</span><div><div class="row sp"><span>${esc(q)}</span><span class="sm mute en">${lab}</span></div><div class="bar"><i style="width:${(p*100).toFixed(0)}%"></i></div></div><span>${p>=1?`<span class="badge g">${esc(t("done_b"))}</span>`:""}</span></div>`).join("")}</div>
   <div class="card"><div class="row sp"><h3>${esc(t("this_week"))}</h3><span class="chip" style="color:var(--blue)">${ICON("ice")}${esc(t("freeze",S.freezes))}</span></div>
    <div class="week" style="margin-top:12px">${dn.map((d,i)=>{const k=addD(ws,i),cls=active(k)?"y":S.freezeDays.includes(k)?"f":"";return `<div>${esc(d)}<i class="${cls} ${k===today()?"t":""}">${cls==="y"?ICON("flame"):cls==="f"?ICON("ice"):""}</i></div>`}).join("")}</div>
-   <p class="sm mute" style="margin-top:10px">${esc(t("freeze_note"))}</p></div>
-  ${due?`<a class="card row sp" href="#chunks" style="text-decoration:none;color:inherit;flex-wrap:nowrap"><div style="flex:1"><b>${esc(t("chunk_due",due))}</b><br><span class="sm mute">${esc(t("chunk_due_sub"))}</span></div><span class="qi">${ICON("cards")}</span></a>`:""}
-  ${CFG.features.league?`<div class="card"><div class="row sp"><h3>${esc(t("league"))}</h3><a class="sm" href="#me" style="color:var(--blue);font-weight:600">${esc(t("see_all"))}</a></div><div id="lbMini"><p class="sm mute">${esc(t("loading"))}</p></div></div>`:""}`
+   <p class="sm mute" style="margin-top:10px">${esc(t("freeze_note"))}</p></div>`
 }
 let BOARD=null,boardAt=0;
 async function board(){
@@ -954,7 +979,7 @@ async function board(){
 }
 const COLS=["#2f5bff","#e0592a","#0f9d76","#8a4fd8","#d6336c","#1b7fb8"];
 const lbRow=(r,i)=>`<div class="lb ${r.id===uid?"me":""}"><b class="disp en" style="font-size:18px;color:${i<3?"var(--sunink)":"var(--mute)"}">${num(i+1)}</b><span class="av" style="background:${COLS[i%6]}">${first1(r.name)}</span><span>${esc(r.name)}${r.id===uid?` (${esc(t("you"))})`:""}</span><b class="en">${num(r.wxp||0)} XP</b></div>`;
-function bHome(){bPt();bCoachCard();coachAI();
+function bHome(){document.querySelectorAll("[data-cls]").forEach(a=>a.onclick=e=>{e.preventDefault();csStart(csNext())});bCoachCard();coachAI();
   $("goNext")&&($("goNext").onclick=()=>startLesson(nextLesson()));
   $("hmCs")&&($("hmCs").onclick=()=>csStart(csNext()));
   $("chDone")&&($("chDone").onclick=()=>{S.chDone=CFG.challenge.id;rec().steps.challenge=1;sfx("ok");addXP(20);render()});
@@ -1820,7 +1845,7 @@ const FREEMIN=[15,25,35,45];
 const csState=()=>{const c=S.cs&&typeof S.cs==="object"?S.cs:(S.cs={done:{},lis:{},st:{}});c.st??={};return c};
 const csStars=i=>csDone(i)?(csState().st[i]??3):0;
 const csDone=i=>!!csState().done[i];
-const csCount=()=>Object.keys(csState().done).length;
+const csCount=()=>Object.keys(csState().done).filter(i=>csStars(+i)>=3).length;
 const csNext=()=>{for(let i=0;i<COURSE.length;i++){if(csStars(i)<3)return i}return -1};
 function csStateOf(i){if(csDone(i)&&csStars(i)>=3)return"done";if(i>0&&csStars(i-1)<3)return"lock";return"open"}
 const starTxt=n=>"★".repeat(n)+"☆".repeat(3-n);
@@ -1866,35 +1891,48 @@ function vCourse(){
    <h2>${esc(L(["শুনে বোঝো, বলে শেখো","Listen, understand, speak","सुनो, समझो, बोलो"]))}</h2>
    <div class="bar" style="background:rgba(255,255,255,.25);margin:10px 0"><i style="width:${(n/COURSE.length*100).toFixed(0)}%;background:#ffc83d"></i></div>
    <p class="sm">${esc(L([`${n}/${COURSE.length} দিন শেষ · রোজ ২০–২৫ মিনিট`,`${n}/${COURSE.length} days done · 20–25 min a day`,`${n}/${COURSE.length} दिन पूरे · रोज़ 20–25 मिनट`]))}${nx>=0?` · ${esc(L(LEVELS[lvOf(nx)][2]))}`:""}</p>
-   ${nx<0?`<p><b>${esc(L(["পুরো কোর্স শেষ! এখন রিভিশন আর টানা শোনা চালিয়ে যাও।","Course complete! Keep up review and listening.","पूरा कोर्स ख़त्म! अब रिवीज़न और सुनना जारी रखो।"]))}</b></p>`:st==="open"?`<a class="btn full" href="#cday" id="csGo" style="margin-top:6px">${esc(csDone(nx)?L(["৩ স্টারের জন্য আবার করো","Retry for 3 stars","3 स्टार के लिए फिर करो"]):L(["আজকের ক্লাস শুরু করো","Start today's class","आज की क्लास शुरू करो"]))} · ${esc(L(["দিন ","Day ","दिन "]))}${num(nx+1)}</a>`:`<p class="sm"><b>${esc(L(["আজকের নতুন ক্লাস শেষ — কাল পরের দিন খুলবে। এখন রিভিশন বা টানা শোনো।","Today's new class is done — the next day opens tomorrow. Review or listen now.","आज की नई क्लास पूरी — अगला दिन कल खुलेगा। अभी रिवीज़न या सुनो।"]))}</b></p>`}
+   ${nx<0?`<p><b>${esc(L(["পুরো কোর্স শেষ! এখন রিভিশন আর টানা শোনা চালিয়ে যাও।","Course complete! Keep up review and listening.","पूरा कोर्स ख़त्म! अब रिवीज़न और सुनना जारी रखो।"]))}</b></p>`:st==="open"?`<a class="btn full" href="#cday" id="csGo" style="margin-top:6px">${esc(csBtnText(nx))}</a>`:`<p class="sm"><b>${esc(L(["আজকের নতুন ক্লাস শেষ — কাল পরের দিন খুলবে। এখন রিভিশন বা টানা শোনো।","Today's new class is done — the next day opens tomorrow. Review or listen now.","आज की नई क्लास पूरी — अगला दिन कल खुलेगा। अभी रिवीज़न या सुनो।"]))}</b></p>`}
   </section>
   <div class="tiles" style="margin-top:12px">
    <a class="tile" href="#review"><span class="ic" style="background:#8a4fd8">${ICON("cards")}</span><b>${esc(L(["মনে রাখো (রিভিশন)","Remember (review)","याद रखो (रिवीज़न)"]))}</b><span class="sm mute">${esc(due?L([`আজ ${due}টা ফিরে এসেছে`,`${due} due today`,`आज ${due} बाक़ी`]):L(["শেখা জিনিস ঠিক সময়ে আবার আসবে","Learned items come back at the right time","सीखी चीज़ें सही समय पर लौटेंगी"]))}</span>${due?`<span class="badge">${num(due)}</span>`:""}</a>
    <a class="tile" href="#listen"><span class="ic" style="background:#0f9d76">${ICON("spk")}</span><b>${esc(L(["টানা শোনো","Keep listening","लगातार सुनो"]))}</b><span class="sm mute">${esc(L(["শেখা সব কথোপকথন — বাসে, হাঁটতে হাঁটতে","All learned conversations — on the bus, on a walk","सीखी सारी बातचीत — बस में, टहलते हुए"]))}</span></a></div>
-  <div class="card"><h3>${esc(L(["কীভাবে কাজ করে","How it works","यह कैसे काम करता है"]))}</h3>
-   ${[["১","আগে শুধু শোনো — লেখা ছাড়া। বাচ্চারা যেভাবে ভাষা শেখে।","First just listen — no text. The way children learn.","पहले सिर्फ़ सुनो — बिना लिखे। जैसे बच्चे सीखते हैं।"],["২","তারপর শব্দ, ফ্রেজ আর বাক্যের মানে বোঝো, নকল করে জোরে বলো।","Then learn the meaning of words, phrases and sentences, and say them aloud.","फिर शब्द, फ़्रेज़ और वाक्यों का मतलब समझो, ज़ोर से बोलो।"],["৩","বাংলা দেখে ইংরেজিতে বলো — মাথায় অনুবাদ না করে।","See it in your language, say it in English — without translating in your head.","अपनी भाषा में देखो, अंग्रेज़ी में बोलो — दिमाग़ में अनुवाद किए बिना।"],["৪","শেষে নিজের কথায় এক মিনিট বলো — মুখস্থ নয়, নিজে থেকে। আসল সাবলীলতা এখানেই তৈরি হয়।","Finally, speak for a minute in your own words — not memorised. This is where real fluency is built.","आख़िर में अपने शब्दों में एक मिनट बोलो — रटा हुआ नहीं। असली धाराप्रवाह यहीं बनता है।"],["৫","শেখা জিনিস ১, ২, ৪, ৭, ১৫, ৩০ দিন পরে আবার আসবে — চিরকাল মনে থাকবে।","Items return after 1, 2, 4, 7, 15 and 30 days — so they stick for good.","सीखी चीज़ें 1, 2, 4, 7, 15, 30 दिन बाद लौटेंगी — हमेशा याद रहेंगी।"]].map(([n,b,e,h],k)=>`<div class="row" style="gap:10px;flex-wrap:nowrap;margin-top:10px;align-items:flex-start"><span class="av" style="width:30px;height:30px;font-size:15px;background:var(--blue);flex:none">${num(k+1)}</span><span>${esc(L([b,e,h]))}</span></div>`).join("")}</div>
-  <div class="card"><h3>${esc(L(["সত্যি কথা: কতদিনে সাবলীল?","Honestly: how long to fluency?","सच बात: कितने दिनों में धाराप्रवाह?"]))}</h3>
-   <p class="sm">${esc(L(["৩০ দিনে রোজকার কাজ চালানোর মতো বলা আর বোঝা। ৯০ দিনে (রোজ ২০–২৫ মিনিট) আত্মবিশ্বাস নিয়ে কথোপকথন আর কাজের ইংরেজি। সঙ্গে সপ্তাহে ২–৩ বার আসল মানুষের সঙ্গে ইংরেজিতে কথা বললে ফল অনেক দ্রুত আসে — 'কথা বলো' ট্যাব, বন্ধু বা সহকর্মীর সঙ্গে।","In 30 days: handle everyday situations. In 90 days (20–25 min daily): confident conversation and work English. Talking to real people in English 2–3 times a week makes it much faster — use the Talk tab, friends or colleagues.","30 दिनों में: रोज़ के काम चलाने लायक बोलना-समझना। 90 दिनों में (रोज़ 20–25 मिनट): आत्मविश्वास से बातचीत और काम की अंग्रेज़ी। हफ़्ते में 2–3 बार असली लोगों से अंग्रेज़ी में बात करो तो नतीजा बहुत जल्दी आता है — 'बात करो' टैब, दोस्त या सहकर्मी।"]))}</p></div>
-  <div class="card"><h3>${esc(L(["১২০ দিনের পরিকল্পনা","120-day plan","120 दिन की योजना"]))}</h3><p class="sm mute">${esc(L(["প্রতিটা দিনে ৩ স্টার (★★★) পেলে পরের দিন খুলবে। ঠিক উত্তর আর ঠিকঠাক বলা থেকে স্টার আসে।","Get 3 stars (★★★) on a day to open the next one. Stars come from right answers and clear speaking.","हर दिन में 3 स्टार (★★★) लाओ तो अगला दिन खुलेगा। स्टार सही जवाब और साफ़ बोलने से मिलते हैं।"]))}</p>
-   ${COURSE.map((d,i)=>{const s=csStateOf(i),lv=LEVELS.find(l=>l[0]===i);return `${lv?`<div style="margin:18px 0 4px;padding:12px 14px;border-radius:14px;background:var(--bluebg)"><b>${esc(L(lv[2]))}</b><br><span class="sm mute">${esc(L(lv[3]))}</span></div>`:""}<button class="row sp cdrow" data-cd="${i}" style="width:100%;padding:10px 0;border-top:1px solid var(--line);flex-wrap:nowrap;text-align:left;${s==="lock"||s==="tomorrow"?"opacity:.6":""}"><span class="cdnum ${s==="done"?"done":s==="lock"?"lock":""}">${num(i+1)}</span><span style="flex:1"><span class="sm mute">${esc(L(["দিন ","Day ","दिन "]))}${num(i+1)}</span><br><b>${esc(ttl(d))}</b>${s==="done"&&csState().lis[i]?` <span class="sm mute">· ${esc(L(["বোঝা: ","understood: ","समझ: "]))}${"●".repeat(csState().lis[i])}${"○".repeat(3-csState().lis[i])}</span>`:""}</span>${csDone(i)?`<span class="en" style="color:var(--sunink);font-size:18px;margin-right:8px">${starTxt(csStars(i))}</span>`:""}<span class="qi" style="${s==="done"?"color:var(--ok)":""}">${s==="done"?ICON("check"):s==="open"?"▶":ICON("lock")}</span></button>`}).join("")}</div>`
+  <div class="card"><h3>${esc(L(["১২০ দিনের পরিকল্পনা","120-day plan","120 दिन की योजना"]))}</h3><p class="sm mute">${esc(L(["প্রতিটা দিনে ৩ স্টার (★★★) পেলে পরের দিন খুলবে। ঠিক উত্তর আর ঠিকঠাক বলা থেকে স্টার আসে।","Get 3 stars (★★★) on a day to open the next one. Stars come from right answers and clear speaking.","हर दिन में 3 स्टार (★★★) लाओ तो अगला दिन खुलेगा। स्टार सही जवाब और साफ़ बोलने से मिलते हैं।"]))}</p></div>
+   ${LEVELS.map(([a,b,ln,sub])=>{const ds=COURSE.slice(a,b).map((d,j)=>[d,a+j]),fin=ds.filter(([,i])=>csStateOf(i)==="done").length,cur=nx>=0?nx>=a&&nx<b:a===0;return `<details class="card fold lv" ${cur?"open":""}><summary><span><b>${esc(L(ln))}</b><br><span class="sm mute">${esc(L(sub))}</span></span><span class="sm mute en">${num(fin)}/${num(b-a)}</span></summary>${ds.map(([d,i])=>{const s=csStateOf(i);return `<button class="row sp cdrow" data-cd="${i}" style="width:100%;padding:10px 0;border-top:1px solid var(--line);flex-wrap:nowrap;text-align:left;${s==="lock"||s==="tomorrow"?"opacity:.6":""}"><span class="cdnum ${s==="done"?"fin":s==="lock"?"lock":""}">${num(i+1)}</span><span style="flex:1"><span class="sm mute">${esc(L(["দিন ","Day ","दिन "]))}${num(i+1)}</span><br><b>${esc(ttl(d))}</b>${s==="done"&&csState().lis[i]?` <span class="sm mute">· ${esc(L(["বোঝা: ","understood: ","समझ: "]))}${"●".repeat(csState().lis[i])}${"○".repeat(3-csState().lis[i])}</span>`:""}</span>${csDone(i)?`<span class="en" style="color:var(--sunink);font-size:18px;margin-right:8px">${starTxt(csStars(i))}</span>`:""}<span class="qi" style="${s==="done"?"color:var(--ok)":""}">${s==="done"?ICON("check"):s==="open"?"▶":ICON("lock")}</span></button>`}).join("")}</details>`}).join("")}
+  <details class="card fold"><summary>${esc(L(["কীভাবে কাজ করে","How it works","यह कैसे काम करता है"]))}</summary>
+   ${[["১","আগে শুধু শোনো — লেখা ছাড়া। বাচ্চারা যেভাবে ভাষা শেখে।","First just listen — no text. The way children learn.","पहले सिर्फ़ सुनो — बिना लिखे। जैसे बच्चे सीखते हैं।"],["২","তারপর শব্দ, ফ্রেজ আর বাক্যের মানে বোঝো, নকল করে জোরে বলো।","Then learn the meaning of words, phrases and sentences, and say them aloud.","फिर शब्द, फ़्रेज़ और वाक्यों का मतलब समझो, ज़ोर से बोलो।"],["৩","বাংলা দেখে ইংরেজিতে বলো — মাথায় অনুবাদ না করে।","See it in your language, say it in English — without translating in your head.","अपनी भाषा में देखो, अंग्रेज़ी में बोलो — दिमाग़ में अनुवाद किए बिना।"],["৪","শেষে নিজের কথায় এক মিনিট বলো — মুখস্থ নয়, নিজে থেকে। আসল সাবলীলতা এখানেই তৈরি হয়।","Finally, speak for a minute in your own words — not memorised. This is where real fluency is built.","आख़िर में अपने शब्दों में एक मिनट बोलो — रटा हुआ नहीं। असली धाराप्रवाह यहीं बनता है।"],["৫","শেখা জিনিস ১, ২, ৪, ৭, ১৫, ৩০ দিন পরে আবার আসবে — চিরকাল মনে থাকবে।","Items return after 1, 2, 4, 7, 15 and 30 days — so they stick for good.","सीखी चीज़ें 1, 2, 4, 7, 15, 30 दिन बाद लौटेंगी — हमेशा याद रहेंगी।"]].map(([n,b,e,h],k)=>`<div class="row" style="gap:10px;flex-wrap:nowrap;margin-top:10px;align-items:flex-start"><span class="av" style="width:30px;height:30px;font-size:15px;background:var(--blue);flex:none">${num(k+1)}</span><span>${esc(L([b,e,h]))}</span></div>`).join("")}</details>
+  <details class="card fold"><summary>${esc(L(["সত্যি কথা: কতদিনে সাবলীল?","Honestly: how long to fluency?","सच बात: कितने दिनों में धाराप्रवाह?"]))}</summary>
+   <p class="sm">${esc(L(["৩০ দিনে রোজকার কাজ চালানোর মতো বলা আর বোঝা। ৯০ দিনে (রোজ ২০–২৫ মিনিট) আত্মবিশ্বাস নিয়ে কথোপকথন আর কাজের ইংরেজি। সঙ্গে সপ্তাহে ২–৩ বার আসল মানুষের সঙ্গে ইংরেজিতে কথা বললে ফল অনেক দ্রুত আসে — 'কথা বলো' ট্যাব, বন্ধু বা সহকর্মীর সঙ্গে।","In 30 days: handle everyday situations. In 90 days (20–25 min daily): confident conversation and work English. Talking to real people in English 2–3 times a week makes it much faster — use the Talk tab, friends or colleagues.","30 दिनों में: रोज़ के काम चलाने लायक बोलना-समझना। 90 दिनों में (रोज़ 20–25 मिनट): आत्मविश्वास से बातचीत और काम की अंग्रेज़ी। हफ़्ते में 2–3 बार असली लोगों से अंग्रेज़ी में बात करो तो नतीजा बहुत जल्दी आता है — 'बात करो' टैब, दोस्त या सहकर्मी।"]))}</p></details>`
 }
 function bCourse(){
   document.querySelectorAll("[data-cd]").forEach(b=>b.onclick=()=>{const i=+b.dataset.cd,s=csStateOf(i);
     if(s==="lock"){toast(L(["আগের দিনে ৩ স্টার পেলে খুলবে: দিন ","Get 3 stars on the previous day first: Day ","पिछले दिन में 3 स्टार लाओ: दिन "])+num(csNext()+1));return}
     if(s==="tomorrow"){toast(L(["আজকের নতুন ক্লাস শেষ — কাল খুলবে","Today's new class is done — opens tomorrow","आज की नई क्लास पूरी — कल खुलेगी"]));return}
-    CD=null;csStart(i)});
-  $("csGo")&&($("csGo").onclick=e=>{e.preventDefault();CD=null;csStart(csNext())});
+    csStart(i)});
+  $("csGo")&&($("csGo").onclick=e=>{e.preventDefault();csStart(csNext())});
 }
 
 /* ---------- daily class player ---------- */
 let CD=null;
-function csStart(i){
+/* the class is kept on this phone after every step, so leaving never loses it */
+const CDK="bb_cd";
+function csKeep(){if(!CD)return;try{const k=csCur()?.k;if(k==="done"||k==="intro")return;localStorage.setItem(CDK,JSON.stringify({own:uid||"",at:Date.now(),cd:{...CD,autoSt:undefined}}))}catch(e){}}
+function csDrop(){try{localStorage.removeItem(CDK)}catch(e){}}
+function csSaved(i){try{const x=JSON.parse(localStorage.getItem(CDK)||"null");if(!x||!x.cd||x.own!==(uid||"")||Date.now()-x.at>3*864e5||!Array.isArray(x.cd.steps)||!COURSE[x.cd.d]||csStateOf(x.cd.d)==="lock")return null;return i===undefined||x.cd.d===i?x.cd:null}catch(e){return null}}
+const csPct=c=>Math.round(c.st/(c.steps.length-1)*100);
+function csBtnText(i){const c=csSaved(i),D=L(["দিন ","Day ","दिन "])+num(i+1);
+  if(c)return L(["চালিয়ে যাও","Continue","जारी रखो"])+" · "+D+" · "+num(csPct(c))+"%";
+  return (csDone(i)?L(["৩ স্টারের জন্য আবার করো","Retry for 3 stars","3 स्टार के लिए फिर करो"]):L(["আজকের ক্লাস শুরু করো","Start today's class","आज की क्लास शुरू करो"]))+" · "+D}
+const CPH=[[["শোনো","Listen","सुनो"],["intro","listen","gist"]],[["শেখো","Learn","सीखो"],["words","wq","pron","phr"]],[["বলো","Speak","बोलो"],["line","dict","say"]],[["নিজে বলো","On your own","ख़ुद बोलो"],["free","relisten","done"]]];
+function csPhases(k){const at=CPH.findIndex(p=>p[1].includes(k));return `<ol class="phs">${CPH.map((p,i)=>`<li class="${k==="done"||i<at?"ok":i===at?"on":""}" ${i===at?'aria-current="step"':""}>${k==="done"||i<at?"✓ ":""}${esc(L(p[0]))}</li>`).join("")}</ol>`}
+function csStart(i,fresh_){
+  const old=fresh_?null:csSaved(i);
+  if(old){CD=old;delete CD.autoSt;delete CD.fin;location.hash="#cday";render();toast(L(["যেখানে থেমেছিলে সেখান থেকেই","Picking up where you left off","जहाँ रुके थे वहीं से"]));csWarm(i);return}
   const d=COURSE[i],wq=shuffle(d.w.map((_,j)=>j)).slice(0,3),sq=shuffle(d.p.map((_,j)=>j));
   const steps=[{k:"intro"},{k:"listen"},...d.q.map((q,j)=>({k:"gist",i:j,o:shuffle(q[1].map((x,n)=>n))})),{k:"words"},
     ...wq.map(j=>({k:"wq",i:j,o:shuffle([j,...shuffle(d.w.map((_,n)=>n).filter(n=>n!==j)).slice(0,3)])})),{k:"pron"},{k:"phr"},
     ...d.d.map((_,j)=>({k:"line",i:j})),...shuffle(d.d.map((x,j)=>j).filter(j=>words(d.d[j][1]).length<=14)).slice(0,2).map(j=>({k:"dict",i:j})),...sq.map(j=>({k:"say",i:j})),...(d.f?[{k:"free"}]:[]),{k:"relisten"},{k:"done"}];
-  CD={d:i,st:0,steps,xp:0,ok:0,ans:null,res:"",best:{},first:{}};location.hash="#cday";render();
-  const me=myVK();ttsPrefetch([...d.d.map(x=>[x[1],x[0]==="B"?vkPartner(me):x[0]==="C"?vkThird(me):me]),...d.w.map(w=>[w[0]]),...d.p.map(p=>[p[0]]),[pronOf(i).s],...d.w.filter(w=>w[3]).map(w=>[w[3]])])}
+  CD={d:i,st:0,steps,xp:0,ok:0,ans:null,res:"",best:{},first:{}};csDrop();location.hash="#cday";render();csWarm(i)}
+function csWarm(i){const d=COURSE[i],me=myVK();ttsPrefetch([...d.d.map(x=>[x[1],x[0]==="B"?vkPartner(me):x[0]==="C"?vkThird(me):me]),...d.w.map(w=>[w[0]]),...d.p.map(p=>[p[0]]),[pronOf(i).s],...d.w.filter(w=>w[3]).map(w=>[w[3]])])}
 const csCur=()=>CD&&CD.steps[CD.st];
 function csNextStep(){if(CD&&csGate())return;stopPlay();stopAll();CD.st=Math.min(CD.steps.length-1,CD.st+1);CD.ans=null;CD.res="";CD.dtx="";render();scrollTo(0,0)}
 function csXP(n){CD.xp+=n;addXP(n)}
@@ -1906,16 +1944,16 @@ function csGate(){const s=csCur(),d=COURSE[CD.d],st=CD.st;CD.tr=CD.tr||{};CD.wmd
   if(s.k==="line"||s.k==="say"||s.k==="pron")return best>=60||tries>=3?null:tries?L([`৬০%+ মেলাও বা আরও ${3-tries} বার চেষ্টা করো`,`Reach 60%+ or try ${3-tries} more time(s)`,`60%+ मिलाओ या ${3-tries} बार और कोशिश करो`]):L(["আগে মাইকে বলো","Say it into the mic first","पहले माइक में बोलो"]);
   if(s.k==="free")return best>=100||tries>=3?null:tries?L(["আরও একটু বলো — শব্দ কম হয়েছে","Say a bit more — too few words","थोड़ा और बोलो — शब्द कम हैं"]):L(["আগে মাইকে নিজের কথা বলো","Speak your answer into the mic first","पहले माइक में अपना जवाब बोलो"]);
   return null}
-function csGateUpd(){const b=$("cdNext"),h=$("cdGate");if(!b)return;const g=csGate();b.disabled=!!g;if(h){h.textContent=g?"🔒 "+g:"";h.hidden=!g}}
+function csGateUpd(){csKeep();const b=$("cdNext"),h=$("cdGate");if(!b)return;const g=csGate();b.disabled=!!g;if(h){h.textContent=g?"🔒 "+g:"";h.hidden=!g}}
 function vCday(){
-  if(!CD)return vCourse();
+  if(!CD){const c=csSaved();if(!c)return vCourse();CD=c;delete CD.autoSt}
   const d=COURSE[CD.d],s=csCur(),pct=CD.st/(CD.steps.length-1)*100;
-  const top=`<div class="row" style="flex-wrap:nowrap;gap:12px;margin-top:6px"><a class="x" href="#course" aria-label="${esc(t("cancel"))}">${ICON("x")}</a><div class="pbar"><i style="width:${pct.toFixed(0)}%"></i></div><span class="pts en">${ICON("bolt")}${num(CD.xp)}</span></div><p class="sm mute" style="margin:8px 0 0">${esc(L(["দিন ","Day ","दिन "]))}${num(CD.d+1)} · ${esc(ttl(d))}</p>`;
+  const top=`<div class="row" style="flex-wrap:nowrap;gap:12px;margin-top:6px"><a class="x" href="#course" aria-label="${esc(t("cancel"))}">${ICON("x")}</a><div class="pbar"><i style="width:${pct.toFixed(0)}%"></i></div><span class="pts en">${ICON("bolt")}${num(CD.xp)}</span></div><p class="sm mute" style="margin:8px 0 0">${esc(L(["দিন ","Day ","दिन "]))}${num(CD.d+1)} · ${esc(ttl(d))}</p>${csPhases(s.k)}`;
   const nextBtn=(lab)=>{const g=csGate();return `<p class="sm" id="cdGate" style="margin:14px 0 0;color:var(--mute);text-align:center" ${g?"":"hidden"}>${g?"🔒 "+esc(g):""}</p><button class="btn full" id="cdNext" style="margin-top:8px" ${g?"disabled":""}>${esc(lab||t("next"))}</button>`};
   const spk=(en,id)=>`<button class="spk" data-sp="${esc(en)}" aria-label="${esc(t("hear"))}">${ICON("spk")}</button><button class="spk sl" data-sp="${esc(en)}" data-r=".7" aria-label="${esc(t("r_slow"))}">${ICON("turtle")}</button>`;
   let b="";
   if(s.k==="intro")b=`<div class="masw">${MAS("happy")}</div><div class="card"><p class="kind">${esc(L(["আজকের ক্লাস","Today's class","आज की क्लास"]))}</p><h2>${esc(ttl(d))}</h2><p class="mute">${esc(L(["প্রায় ২০ মিনিট। হেডফোন থাকলে ভালো।","About 20 minutes. Headphones help.","लगभग 20 मिनट। हेडफ़ोन हो तो अच्छा।"]))} · ${esc(L(LEVELS[lvOf(CD.d)][2]))}</p>
-    ${[["কান তৈরি","Ear first","कान तैयार"],["দৈনন্দিন শব্দ","Everyday words","रोज़ के शब्द"],["২ মিনিটের উচ্চারণ","2-minute pronunciation","2 मिनट का उच्चारण"],["৫টা কাজের ফ্রেজ","5 useful phrases","5 काम के फ़्रेज़"],["৬টা বাক্য নকল করে বলা","Repeat 6 sentences","6 वाक्य दोहराना"],["শুনে লেখা","Listen and write","सुनकर लिखना"],["বাংলা দেখে ইংরেজিতে বলা","See it, say it in English","देखो और अंग्रेज़ी में बोलो"],["নিজের কথায় ১ মিনিট বলা","Speak 1 minute in your own words","अपने शब्दों में 1 मिनट बोलना"],["আবার শুনে যাচাই","Listen again and check","फिर सुनकर जाँचो"]].map((x,i)=>`<div class="row" style="gap:10px;margin-top:8px;flex-wrap:nowrap"><span class="av" style="width:28px;height:28px;font-size:14px;background:var(--blue);flex:none">${num(i+1)}</span><span>${esc(L(x))}</span></div>`).join("")}</div>${nextBtn(L(["শুরু করো","Start","शुरू करो"]))}`;
+    ${[["শোনো — কথোপকথন, লেখা ছাড়া","Listen — a conversation, no text","सुनो — बातचीत, बिना लिखे"],["শেখো — শব্দ, উচ্চারণ আর ৫টা ফ্রেজ","Learn — words, sounds and 5 phrases","सीखो — शब्द, उच्चारण और 5 फ़्रेज़"],["বলো — নকল করো, লেখো, তারপর নিজে ইংরেজিতে","Speak — repeat, write, then say it in English","बोलो — दोहराओ, लिखो, फिर ख़ुद अंग्रेज़ी में"],["নিজে বলো — ১ মিনিট নিজের কথা","On your own — 1 minute in your words","ख़ुद बोलो — 1 मिनट अपनी बात"]].map((x,i)=>`<div class="row" style="gap:10px;margin-top:8px;flex-wrap:nowrap"><span class="av" style="width:28px;height:28px;font-size:14px;background:var(--blue);flex:none">${num(i+1)}</span><span>${esc(L(x))}</span></div>`).join("")}</div>${nextBtn(L(["শুরু করো","Start","शुरू करो"]))}`;
   if(s.k==="listen"||s.k==="relisten"){const re=s.k==="relisten";
     b=`<div class="card" style="text-align:center"><p class="kind">${esc(re?L(["শেষ ধাপ: আবার শোনো","Last step: listen again","आख़िरी क़दम: फिर सुनो"]):L(["ধাপ ১: শুধু শোনো","Step 1: just listen","क़दम 1: बस सुनो"]))}</p>
      <p class="q" style="font-size:22px">${esc(re?L(["এবার লেখা ছাড়া পুরো কথোপকথন শোনো। কতটা বুঝলে?","Listen to the whole conversation again, no text. How much did you understand?","अब बिना लिखे पूरी बातचीत फिर सुनो। कितना समझे?"]):L(["লেখা দেখবে না। মন দিয়ে শোনো — কে কী চাইছে, কোথায়, কখন।","No text. Listen carefully — who wants what, where, when.","लिखा नहीं दिखेगा। ध्यान से सुनो — कौन क्या चाहता है, कहाँ, कब।"]))}</p>
@@ -1965,6 +2003,7 @@ function vCday(){
 }
 function bCday(){
   if(!CD){bCourse();return}
+  csKeep();
   const d=COURSE[CD.d],s=csCur();
   document.querySelectorAll("[data-sp]").forEach(x=>x.onclick=()=>{stopPlay();say(x.dataset.sp,+(x.dataset.r||1))});
   $("cdNext")&&($("cdNext").onclick=()=>{const g=csGate();if(g){toast(g);return}if(s.k==="relisten")csFinish();csNextStep()});
@@ -1999,10 +2038,11 @@ function bCday(){
       if(ok){sfx("ok");csXP(s.k==="say"?3:2)}else sfx("bad");if(r.pct>=80)rec().good=(rec().good||0)+1;if(s.k==="say"||!ok)say(target,.9)}})});
   $("cdShow")&&($("cdShow").onclick=()=>{const p=d.p[s.i];CD.peek=CD.peek||{};if(!(CD.best[CD.st]>=60))CD.peek[CD.st]=1;CD.res=`<p class="en"><b>${esc(p[0])}</b></p>`;$("cdOut").innerHTML=CD.res;say(p[0],.9)});
   if(s.k==="done"&&!CD.fin){CD.fin=1;sfx("win");if((CD.sc?.stars||0)>=3)confetti()}
-  $("cdRetry")&&($("cdRetry").onclick=()=>csStart(CD.d));$("cdNextDay")&&($("cdNextDay").onclick=()=>csStart(CD.d+1));
+  $("cdRetry")&&($("cdRetry").onclick=()=>csStart(CD.d,true));$("cdNextDay")&&($("cdNextDay").onclick=()=>csStart(CD.d+1));
 }
 function csScore(){let ok=0,n=0;CD.steps.forEach((x,j)=>{if(x.k==="gist"||x.k==="wq"){n++;if(CD.first[j])ok++}else if(x.k==="dict"||x.k==="pron"){n++;if((CD.best[j]||0)>=70)ok++}else if(x.k==="free"){n++;if((CD.best[j]||0)>=100)ok++}else if(x.k==="line"||x.k==="say"){n++;if((CD.best[j]||0)>=60&&!(CD.peek&&CD.peek[j]))ok++}});const pct=n?ok/n:0;return{ok,n,stars:pct>=.85?3:pct>=.6?2:1}}
 function csFinish(){
+  csDrop();
   const i=CD.d,first=!csDone(i),cs=csState(),sc=csScore();CD.sc=sc;cs.wk=cs.wk||{};
   CD.steps.forEach((x,j)=>{if(!["gist","wq","pron","line","dict","say","free"].includes(x.k))return;const okj=x.k==="gist"||x.k==="wq"?!!CD.first[j]:x.k==="free"?(CD.best[j]||0)>=100:(CD.best[j]||0)>=(x.k==="line"||x.k==="say"?60:70);const a=cs.wk[x.k]||[0,0];cs.wk[x.k]=[a[0]+(okj?1:0),a[1]+1]});
   const prev=cs.st[i]||0;sc.bonus=false;if(!first&&sc.stars<3&&prev<3&&sc.n&&sc.ok/sc.n>=.25){const b=Math.min(3,prev+1);if(b>sc.stars){sc.stars=b;sc.bonus=true}}
@@ -2065,8 +2105,7 @@ function bLsn(){
   $("lsShow").onchange=e=>{LS.show=e.target.checked;const on=PL.on;if(on)stopPlay();render()};
   $("lsRate").querySelectorAll("button").forEach(b=>b.onclick=()=>{LS.rate=+b.dataset.v;stopPlay();render()});
   $("lsPlay").onclick=()=>{if(PL.on){stopPlay();render();return}
-    const start=LS.cur>=0&&LS.cur<ls.length?LS.cur:0;const hl=i=>{ls.forEach((_,k)=>{const e=$("ls"+k);if(e)e.style.background=k===start+i?"var(--bluebg)":""});if(i>=0){LS.cur=start+i;$("ls"+(start+i))?.scrollIntoView({block:"center",behavior:"smooth"})}};
-    rec().steps.listen=1;save();
+    const start=LS.cur>=0&&LS.cur<ls.length?LS.cur:0;const hl=i=>{ls.forEach((_,k)=>{const e=$("ls"+k);if(e)e.style.background=k===start+i?"var(--bluebg)":""});if(i===5){rec().steps.listen=1;save()}if(i>=0){LS.cur=start+i;$("ls"+(start+i))?.scrollIntoView({block:"center",behavior:"smooth"})}};
     playLines(ls.slice(start).map(l=>l.x),{rate:LS.rate,onLine:hl}).then(ok=>{if(ok)LS.cur=-1;const b=$("lsPlay");if(b&&location.hash==="#listen")render()});
     $("lsPlay").innerHTML=ICON("spk")+esc(L(["থামাও","Stop","रोको"]))};
 }
@@ -2139,7 +2178,7 @@ function coachCard(){if(!S.onboarded)return"";const c=S.coach&&S.coach.d===today
   return `<div class="card coachc"><div class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start">${SHREYA("sav cm")}<div style="flex:1"><p class="kind">${esc(L(["তোমার কোচ শ্রেয়া","Your coach Shreya","तुम्हारी कोच श्रेया"]))}</p><p style="margin:4px 0 10px">${esc(c.msg)}</p>
    <div class="row"><button class="btn s" data-cact="${esc(c.act||"class")}">${esc(actL[c.act]||actL.class)}</button><a class="btn ghost s" href="#coach">${esc(L(["কোচকে জিজ্ঞেস করো","Ask the coach","कोच से पूछो"]))}</a></div></div></div></div>`}
 function bCoachCard(){document.querySelectorAll("[data-cact]").forEach(b=>b.onclick=()=>{const a=b.dataset.cact;
-  if(a==="class"){const n=csNext();if(n>=0){CD=null;csStart(n)}else location.hash="#course"}else if(a==="review")location.hash="#review";else if(a==="listen")location.hash="#listen";else if(a==="talk")location.hash="#talk";else if(a==="check")location.hash="#check";else if(a==="pron")location.hash="#sound";else location.hash="#course"})}
+  if(a==="class"){const n=csNext();if(n>=0)csStart(n);else location.hash="#course"}else if(a==="review")location.hash="#review";else if(a==="listen")location.hash="#listen";else if(a==="talk")location.hash="#talk";else if(a==="check")location.hash="#check";else if(a==="pron")location.hash="#sound";else location.hash="#course"})}
 /* ask-the-coach chat */
 let CH={msgs:[],wait:false};
 function vCoach(){
@@ -2241,8 +2280,7 @@ function bPt(){$("ptDone")&&($("ptDone").onclick=()=>{S.pt=S.pt||{};S.pt[wkKey()
 /* ================= path ================= */
 function vPath(){
   let curSet=false;
-  const csBanner=`<a class="card row sp" href="#course" style="text-decoration:none;color:inherit;flex-wrap:nowrap;border:2px solid var(--blue)"><div style="flex:1"><p class="kind">${esc(L(["মূল কোর্স","Main course","मुख्य कोर्स"]))}</p><b>${esc(L(["১২০ দিন: শুনে বোঝো, বলে শেখো","120 days: listen, understand, speak","120 दिन: सुनो, समझो, बोलो"]))}</b><br><span class="sm mute">${esc(L(["দৈনন্দিন শব্দ, ফ্রেজ, বাক্য, মানে আর রিভিশন","Everyday words, phrases, sentences, meanings and review","रोज़ के शब्द, फ़्रेज़, वाक्य, मतलब और रिवीज़न"]))} · ${num(csCount())}/${num(COURSE.length)}</span></div><span class="qi">${ICON("spk")}</span></a>`;
-  return `<h2 style="margin-top:6px">${esc(t("path_t"))}</h2>${csBanner}<p class="mute">${esc(t("path_sub",CFG.newcap))}</p>`+
+  return `${back()}<h2>${esc(t("path_t"))}</h2><p class="mute">${esc(t("path_sub",CFG.newcap))}</p>`+
   UNITS.map((u,ui)=>`<div class="unit" style="background:${u.c}"><p class="sm" style="opacity:.9;margin:0">${esc(t("unit"))} ${num(ui+1)} · <span class="en">${esc(u.g)}</span></p><h3>${esc(L(u.t))}</h3></div>
    <div class="nodes">${LESSONS.filter(l=>l.ui===ui).map(l=>{const s=lessonState(l),iscur=!curSet&&s!=="done";if(iscur)curSet=true;const off=[0,-56,0,56][l.li],stars=S.done[l.key]||0;
      return `<div style="transform:translateX(${off}px);display:flex;flex-direction:column;align-items:center"><button class="node ${s==="lock"||s==="tomorrow"?"lock":""} ${iscur&&s==="open"?"cur":""}" data-start="${esc(t("start"))}" style="background:${u.c}" data-l="${l.idx}" aria-label="${esc(L(l.n))}">${s==="done"?ICON("check"):s==="open"?ICON("star"):ICON("lock")}</button><div class="stars">${stars?"★".repeat(stars)+'<span style="opacity:.25">'+"★".repeat(3-stars)+"</span>":""}</div><div class="nlab">${esc(L(l.n))}${s==="tomorrow"?`<br><b>${esc(t("opens_tom"))}</b>`:""}</div></div>`}).join("")}</div>`).join("")
@@ -2252,7 +2290,7 @@ function bPath(){
     if(s==="lock"){const nx=nextLesson(),el=nx&&document.querySelector(`[data-l="${nx.idx}"]`);toast(nx?L(["আগে এটা শেষ করো: ","Finish this first: ","पहले यह पूरा करो: "])+L(nx.n):t("prev_first"));if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.remove("pulse");void el.offsetWidth;el.classList.add("pulse")}return}
     if(s==="tomorrow"){toast(t("cap_toast",CFG.newcap));return}
     startLesson(l)});
-  document.querySelector(".node.cur")?.scrollIntoView({block:"center"});
+  if(lessonsDone())document.querySelector(".node.cur")?.scrollIntoView({block:"center"});
 }
 
 /* ================= lesson player ================= */
@@ -2412,8 +2450,13 @@ Reply only as JSON: {"fixed": string, "tip": string}`,{modelTier:"default"});
 /* ================= practice hub ================= */
 function vPractice(){
   const due=chunkDue().length,dd=S.diary.some(d=>d.date===today());
-  const T=[["review","rv_t","rv_d","cards","#8a4fd8"],["listen","ls_t","ls_d","spk","#0f9d76"],["speed","speed_t","speed_d","speed","#e0592a"],["sound","sound_t","sound_d","wave","#0f9d76"],["chunks","chunks_t",due?"due_n":"chunks_d","cards","#8a4fd8"],["bank","bank_t","bank_d","book","#2f5bff"],...(CFG.features.diary?[["diary","diary_t",dd?"diary_done_d":"diary_d","pen","#d6336c"]]:[]),["check","check_t","check_d","gauge","#1b7fb8"]];
-  return `<h2 style="margin-top:6px">${esc(t("practice"))}</h2><p class="mute">${esc(t("practice_sub"))}</p><div class="tiles" style="margin-top:14px">${T.map(([k,a,b,ic,c])=>`<a class="tile" href="#${k}"><span class="ic" style="background:${c}">${ICON(ic)}</span><b>${esc(t(a))}</b><span class="sm mute">${esc(t(b,due))}</span>${k==="chunks"&&due?`<span class="badge">${num(due)}</span>`:""}${k==="check"&&needCheck()?`<span class="badge y">${esc(t("due_tag"))}</span>`:""}</a>`).join("")}</div>`
+  const G=[
+   [["রোজ একটু","A little every day","रोज़ थोड़ा"],[["review","rv_t","rv_d","cards","#8a4fd8"],["listen","ls_t","ls_d","spk","#0f9d76"]]],
+   [["মুখের জড়তা কাটাও","Loosen your tongue","ज़ुबान खोलो"],[["speed","speed_t","speed_d","speed","#e0592a"],["sound","sound_t","sound_d","wave","#0f9d76"],["chunks","chunks_t",due?"due_n":"chunks_d","cards","#8a4fd8"],["path","path_t",null,"path","#2f5bff"]]],
+   [["নিজের কথা বলো","Say your own things","अपनी बात कहो"],[["bank","bank_t","bank_d","book","#2f5bff"],...(CFG.features.diary?[["diary","diary_t",dd?"diary_done_d":"diary_d","pen","#d6336c"]]:[])]],
+   [["কতটা এগোলে মাপো","Measure your progress","कितना बढ़े, मापो"],[["check","check_t","check_d","gauge","#1b7fb8"]]]];
+  const rv=rvDue().length;
+  return `<h2 style="margin-top:6px">${esc(t("practice"))}</h2><p class="mute">${esc(L(["ক্লাসের বাইরে যখন ইচ্ছে। প্রতিটাতেই XP।","Any time outside class. XP for everything.","क्लास के अलावा जब मन हो। हर एक पर XP।"]))}</p>${G.map(([h,T])=>`<h3 class="sec">${esc(L(h))}</h3><div class="tiles">${T.map(([k,a,b,ic,c])=>`<a class="tile" href="#${k}"><span class="ic" style="background:${c}">${ICON(ic)}</span><b>${esc(t(a))}</b><span class="sm mute">${esc(b?t(b,due):L([`${lessonsDone()}/24টা পাঠ শেষ`,`${lessonsDone()}/24 lessons done`,`${lessonsDone()}/24 पाठ पूरे`]))}</span>${k==="chunks"&&due?`<span class="badge">${num(due)}</span>`:""}${k==="review"&&rv?`<span class="badge">${num(rv)}</span>`:""}${k==="check"&&needCheck()?`<span class="badge y">${esc(t("due_tag"))}</span>`:""}</a>`).join("")}</div>`).join("")}`
 }
 
 /* speed */
@@ -2548,18 +2591,19 @@ Reply only JSON: {"band": integer 1-5, "label": short ${explain()} label for the
 /* ================= talk (AI role-play) ================= */
 let TK=null;
 function vTalk(){
-  if(!CFG.features.talk)return `<h2 style="margin-top:6px">${esc(t("talk_t"))}</h2><div class="card"><p>${esc(L(["এই অংশটা এখন বন্ধ রাখা আছে।","This section is switched off for now.","यह हिस्सा अभी बंद है।"]))}</p></div>`;
+  const coachRow=`<a class="card row" href="#coach" style="gap:12px;flex-wrap:nowrap;text-decoration:none;color:inherit">${SHREYA("sav cm")}<span style="flex:1"><b>${esc(L(["কোচ শ্রেয়াকে যেকোনো প্রশ্ন করো","Ask coach Shreya anything","कोच श्रेया से कुछ भी पूछो"]))}</b><br><span class="sm mute">${esc(L(["মানে, গ্রামার, কীভাবে বলব, ইন্টারভিউ","Meanings, grammar, how to say it, interviews","मतलब, ग्रामर, कैसे बोलें, इंटरव्यू"]))}</span></span></a>`;
+  if(!CFG.features.talk)return `<h2 style="margin-top:6px">${esc(t("talk_t"))}</h2>${ptCard()}${coachRow}`;
   if(!TK){const mine=TALKS.filter(x=>x.for.includes(S.persona)),rest=TALKS.filter(x=>!x.for.includes(S.persona));
-    const tile=x=>`<button class="tile" data-t="${x.id}"><span class="ic" style="background:${x.c}">${ICON("chat")}</span><b>${esc(L(x.t))}</b><span class="sm mute en">"${esc(x.first.split(/[.!?]/)[0])}…"</span></button>`;
-    return `<h2 style="margin-top:6px">${esc(t("talk_t"))}</h2><p class="mute">${esc(t("talk_sub"))}</p>
-    <a class="card row" href="#coach" style="gap:12px;flex-wrap:nowrap;text-decoration:none;color:inherit">${SHREYA("sav cm")}<span style="flex:1"><b>${esc(L(["কোচ শ্রেয়াকে যেকোনো প্রশ্ন করো","Ask coach Shreya anything","कोच श्रेया से कुछ भी पूछो"]))}</b><br><span class="sm mute">${esc(L(["মানে, গ্রামার, কীভাবে বলব, ইন্টারভিউ","Meanings, grammar, how to say it, interviews","मतलब, ग्रामर, कैसे बोलें, इंटरव्यू"]))}</span></span></a>
-    ${mine.length?`<h3 style="margin-top:16px">${esc(t("for_you"))}</h3><div class="tiles" style="margin-top:10px">${mine.map(tile).join("")}</div><h3 style="margin-top:18px">${esc(t("more"))}</h3>`:""}<div class="tiles" style="margin-top:10px">${rest.map(tile).join("")}</div>`}
+    const tile=(x,me)=>`<button class="tile" data-t="${x.id}">${me?`<span class="badge y">${esc(t("for_you"))}</span>`:""}<span class="ic" style="background:${x.c}">${ICON("chat")}</span><b>${esc(L(x.t))}</b><span class="sm mute en">"${esc(x.first.length>44?x.first.slice(0,44).replace(/\s+\S*$/,"")+"…":x.first)}"</span></button>`;
+    return `<h2 style="margin-top:6px">${esc(t("talk_t"))}</h2>${ptCard()}${coachRow}
+    <h3 class="sec">${esc(L(["AI-র সঙ্গে আসল পরিস্থিতি","Real situations with the AI","AI के साथ असली स्थितियाँ"]))}</h3><p class="mute" style="margin-top:0">${esc(t("talk_sub"))}</p><div class="tiles">${mine.map(x=>tile(x,1)).join("")}${rest.map(x=>tile(x)).join("")}</div>`}
   const x=TALKS.find(y=>y.id===TK.id);
   return `<div class="row sp"><button class="back" id="tkBack">${ICON("back")}${esc(t("all_sit"))}</button><span class="badge y en">+${num(TK.xp)} XP</span></div>
   <h3>${esc(L(x.t))}</h3><div class="chat" id="chat">${TK.msgs.map(m=>`<div class="msg ${m.r==="ai"?"ai":"me"}"><span class="en">${esc(m.t)}</span>${m.fix?`<span class="fix">${esc(m.fix)}</span>`:""}${m.r==="ai"?`<button class="btn ghost s" data-say="${esc(m.t)}" style="margin-top:6px;min-height:32px;padding:2px 10px" aria-label="${esc(t("hear"))}">${ICON("spk")}</button>`:""}</div>`).join("")}${TK.wait?`<div class="msg ai mute">${esc(t("typing"))}</div>`:""}</div>
   <div class="card" style="position:sticky;bottom:calc(68px + env(safe-area-inset-bottom,0px));margin-bottom:0"><textarea id="tkIn" class="en" rows="2" placeholder="${esc(t("reply_ph"))}" style="min-height:60px"></textarea><div class="row" style="margin-top:8px"><button class="btn ghost s" id="tkMic">${ICON("mic")}${esc(t("say_btn"))}</button><button class="btn s" id="tkSend" ${TK.wait?"disabled":""}>${esc(t("send"))}</button><button class="btn ghost s" id="tkHint">${esc(t("hint"))}</button></div></div>`
 }
 function bTalk(){
+  bPt();
   document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const x=TALKS.find(y=>y.id===b.dataset.t);TK={id:x.id,msgs:[{r:"ai",t:x.first}],xp:0,wait:false,turn:0};render();if(S.autoplay)say(x.first)});
   if(!TK)return;
   document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say,.95));
@@ -2588,8 +2632,8 @@ Reply only JSON: {"reply": string, "fix": string}`,{modelTier:"default",cache:fa
 /* ================= me ================= */
 function vMe(){
   const name=S.nick||myName||t("you"),rk=rank(),earned=BADGES.filter(b=>b[1]()).length;
-  return `<div class="card row" style="margin-top:6px;gap:14px;flex-wrap:nowrap"><span class="av" style="width:64px;height:64px;font-size:28px;background:var(--blue)">${first1(name)}</span><div style="flex:1"><h2>${esc(name)}</h2><p class="mute sm">${esc(rk.name)} · ${esc(t("day_of",Math.min(dayN(),30)))}</p>${rk.next?`<div class="bar b"><i style="width:${(((S.xp||0)-rk.from)/(rk.next[0]-rk.from)*100).toFixed(0)}%"></i></div>`:""}</div><a class="x" href="#settings" aria-label="${esc(t("settings"))}" style="color:var(--ink)">${ICON("gear")}</a></div>
-  <div class="stats3"><div><b class="en">${num(S.xp||0)}</b><span>${esc(t("total_xp"))}</span></div><div><b class="en">${num(bestStreak())}</b><span>${esc(t("best_streak"))}</span></div><div><b class="en">${num(lessonsDone())}</b><span>${esc(t("lessons_done"))}</span></div></div>
+  return `<div class="card row" style="margin-top:6px;gap:14px;flex-wrap:nowrap"><span class="av" style="width:64px;height:64px;font-size:28px;background:var(--blue)">${first1(name)}</span><div style="flex:1"><h2>${esc(name)}</h2><p class="mute sm">${esc(rk.name)} · ${esc(t("day_of",csCount()))}</p>${rk.next?`<div class="bar b"><i style="width:${(((S.xp||0)-rk.from)/(rk.next[0]-rk.from)*100).toFixed(0)}%"></i></div>`:""}</div></div>
+  <div class="stats3"><div><b class="en">${num(S.xp||0)}</b><span>${esc(t("total_xp"))}</span></div><div><b class="en">${num(bestStreak())}</b><span>${esc(t("best_streak"))}</span></div><div><b class="en">${num(csCount())}</b><span>${esc(L(["ক্লাস শেষ","Classes done","क्लास पूरी"]))}</span></div></div>
   <a class="btn ghost full" href="#settings">${ICON("gear")}${esc(t("settings"))}</a>
   ${owner?`<a class="btn full sun" href="#admin" style="margin-top:12px">${ICON("gauge")}${esc(L(["অ্যাডমিন পোর্টাল","Admin portal","एडमिन पोर्टल"]))}</a>`:""}
   ${CFG.features.league?`<div class="card"><div class="row sp"><h3>${esc(t("league"))}</h3><span class="sm mute">${esc(t("new_monday"))}</span></div><div id="lbFull"><p class="sm mute">${esc(t("loading"))}</p></div></div>`:""}
@@ -2613,13 +2657,10 @@ const seg=(id,opts,curV)=>`<div class="seg" role="radiogroup" id="${id}">${opts.
 const sw=(id,on,lab)=>`<label class="swrow"><span>${esc(lab)}</span><input type="checkbox" id="${id}" ${on?"checked":""}><i aria-hidden="true"></i></label>`;
 function vSettings(){
   return `${back("me")}<h2>${esc(t("settings"))}</h2>
-  <div class="card set"><h3>${esc(t("s_lang"))}</h3>
-   <p class="lab">${esc(t("s_learn"))}</p>${seg("sLearn",[["bn","বাংলা"],["hi","हिंदी"]],S.learn)}
-   <p class="lab">${esc(t("s_ui"))}</p>${seg("sUi",[["bn","বাংলা"],["hi","हिंदी"]],S.ui)}</div>
-  <div class="card set"><h3>${esc(t("s_look"))}</h3>
-   <p class="lab">${esc(t("s_theme"))}</p>${seg("sTheme",[["auto",esc(t("th_auto"))],["light",esc(t("th_light"))],["dark",esc(t("th_dark"))]],S.theme)}
-   <p class="lab">${esc(t("s_digits"))}</p>${seg("sDig",[["en","123"],["bn","১২৩"],["hi","१२३"]],S.digits)}
-   <p class="lab">${esc(t("s_size"))}</p>${seg("sSize",[[1,esc(t("sz_n"))],[1.12,esc(t("sz_l"))],[1.25,esc(t("sz_xl"))]],S.size)}</div>
+  <div class="card set"><h3>${esc(t("s_profile"))}</h3>
+   <p class="lab"><label for="sName">${esc(t("s_name"))}</label></p><input type="text" id="sName" maxlength="40" value="${esc(S.nick||"")}" placeholder="${esc(myName)}">
+   <p class="lab"><label for="sWa">${esc(L(["WhatsApp নম্বর","WhatsApp number","WhatsApp नंबर"]))}</label></p><input type="tel" id="sWa" inputmode="tel" maxlength="15" value="${esc(S.wa||"")}" class="tin">
+   ${S.dob&&ageOf(S.dob)<18?`<p class="sm mute">${esc(L(["তোমার বয়স ১৮-র কম, তাই নম্বর কাউকে দেখানো হয় না।","You are under 18, so your number is never shown to anyone.","तुम 18 से कम हो, इसलिए नंबर किसी को नहीं दिखाया जाता।"]))}</p>`:sw("sShare",S.waShare===true,L(["কথা বলার সঙ্গী আমার নম্বর দেখতে পাবে","My speaking partner can see my number","बातचीत साथी मेरा नंबर देख सकता है"]))+`<p class="sm mute">${esc(L(["বদলালে পরের জোড়া তৈরির সময় থেকে কাজ করবে।","Changes apply when partners are next set.","बदलाव अगली जोड़ी बनने पर लागू होगा।"]))}</p>`}</div>
   <div class="card set"><h3>${esc(t("s_learning"))}</h3>
    <p class="lab">${esc(t("s_goal"))}</p>${seg("sGoal",[5,10,15].map(m=>[m,esc(t("goal_opt",m,GX[m]))]),S.goal)}
    <p class="lab">${esc(t("s_me"))}</p><select id="sP">${PERSONAS.map(([k,n])=>`<option value="${k}" ${S.persona===k?"selected":""}>${esc(L(n))}</option>`).join("")}</select>
@@ -2629,8 +2670,13 @@ function vSettings(){
    <p class="lab">${esc(t("s_rate"))}</p>${seg("sRate",[[.85,esc(t("r_slow"))],[1,esc(t("r_norm"))],[1.15,esc(t("r_fast"))]],S.rate)}
    <button class="btn ghost s" id="sTest" style="margin-top:10px">${ICON("spk")}${esc(t("s_test_voice"))}</button>
    ${sw("sAuto",S.autoplay,t("s_autoplay"))}${sw("sSfx",S.sfx,t("s_sfx"))}</div>
-  <div class="card set"><h3>${esc(t("s_profile"))}</h3>
-   <p class="lab"><label for="sName">${esc(t("s_name"))}</label></p><input type="text" id="sName" maxlength="40" value="${esc(S.nick||"")}" placeholder="${esc(myName)}"></div>
+  <div class="card set"><h3>${esc(t("s_lang"))}</h3>
+   <p class="lab">${esc(t("s_learn"))}</p>${seg("sLearn",[["bn","বাংলা"],["hi","हिंदी"]],S.learn)}
+   <p class="lab">${esc(t("s_ui"))}</p>${seg("sUi",[["bn","বাংলা"],["hi","हिंदी"]],S.ui)}</div>
+  <div class="card set"><h3>${esc(t("s_look"))}</h3>
+   <p class="lab">${esc(t("s_theme"))}</p>${seg("sTheme",[["auto",esc(t("th_auto"))],["light",esc(t("th_light"))],["dark",esc(t("th_dark"))]],S.theme)}
+   <p class="lab">${esc(t("s_digits"))}</p>${seg("sDig",[["en","123"],["bn","১২৩"],["hi","१२३"]],S.digits)}
+   <p class="lab">${esc(t("s_size"))}</p>${seg("sSize",[[1,esc(t("sz_n"))],[1.12,esc(t("sz_l"))],[1.25,esc(t("sz_xl"))]],S.size)}</div>
   <div class="card set"><h3>${esc(t("s_data"))}</h3><p class="sm mute">${esc(t(ref?"me_sync":"me_local"))}</p>${window.__bbSignOut&&window.__bbUser?.()?`<p class="sm" style="margin-top:8px">${esc(L(["সাইন ইন: ","Signed in: ","साइन इन: "]))}<b>${esc(window.__bbUser().email||"")}</b></p><button class="btn ghost s" id="sOut" style="margin-top:8px">${esc(L(["সাইন আউট","Sign out","साइन आउट"]))}</button>`:""}
    <button class="btn ghost s" id="sRedo" style="margin-top:8px">${esc(t("redo_onboard"))}</button>
    <div id="rstBox" style="margin-top:12px"><button class="btn ghost s" id="sReset" style="color:var(--bad);border-color:var(--badbg)">${esc(t("s_reset"))}</button></div></div>`
@@ -2643,11 +2689,13 @@ function bSettings(){
   $("sTest").onclick=()=>say("Hello! I'm here to help you speak English with confidence.");
   $("sAuto").onchange=e=>{S.autoplay=e.target.checked;save()};$("sSfx").onchange=e=>{S.sfx=e.target.checked;save();if(S.sfx)sfx("ok")};
   $("sName").onchange=e=>{S.nick=e.target.value.trim().slice(0,40);save();head();toast(t("saved_t"))};
+  $("sWa").onchange=e=>{const wa=String(e.target.value).replace(/\D/g,"").replace(/^(91|0)(?=\d{10}$)/,"");if(!/^[6-9]\d{9}$/.test(wa)){e.target.value=S.wa||"";toast(L(["সঠিক ১০ সংখ্যার মোবাইল নম্বর দাও","Enter a valid 10-digit mobile number","सही 10 अंकों का मोबाइल नंबर डालो"]));return}S.wa=wa;e.target.value=wa;save();toast(t("saved_t"))};
+  $("sShare")&&($("sShare").onchange=e=>{S.waShare=e.target.checked;save();toast(t("saved_t"))});
   if($("sOut"))$("sOut").onclick=()=>window.__bbSignOut();
   $("sRedo").onclick=()=>{S.onboarded=false;S.langSet=false;ob=0;save();render()};
   $("sReset").onclick=()=>{$("rstBox").innerHTML=`<p style="color:var(--bad);font-weight:600">${esc(t("reset_confirm"))}</p><div class="row"><button class="btn bad s" id="rYes">${esc(t("yes_reset"))}</button><button class="btn ghost s" id="rNo">${esc(t("cancel"))}</button></div>`;
     $("rNo").onclick=()=>render();
-    $("rYes").onclick=()=>{const keep={learn:S.learn,ui:S.ui,digits:S.digits,theme:S.theme,size:S.size,vk:S.vk,rate:S.rate,autoplay:S.autoplay,sfx:S.sfx,input:S.input,nick:S.nick,persona:S.persona,goal:S.goal,onboarded:true,langSet:true,use:S.use,fb:S.fb,pt:S.pt,wa:S.wa,dob:S.dob,waShare:S.waShare,profDone:S.profDone};S=Object.assign(fresh(),keep);save();location.hash="#home";render()}};
+    $("rYes").onclick=()=>{const keep={learn:S.learn,ui:S.ui,digits:S.digits,theme:S.theme,size:S.size,vk:S.vk,rate:S.rate,autoplay:S.autoplay,sfx:S.sfx,input:S.input,nick:S.nick,persona:S.persona,goal:S.goal,onboarded:true,langSet:true,use:S.use,fb:S.fb,pt:S.pt,wa:S.wa,dob:S.dob,waShare:S.waShare,profDone:S.profDone,met:S.met,about:S.about,chatSeen:S.chatSeen,own:S.own};S=Object.assign(fresh(),keep);CD=null;RVS=null;csDrop();save();location.hash="#home";render()}};
 }
 
 /* ================= admin portal (owner only) ================= */
@@ -2856,7 +2904,7 @@ function bData(rows){
     if(!dl){$("dMsg").textContent="এখানে ডাউনলোড চালু নেই — ফোনের Chrome বা কম্পিউটারের ব্রাউজারে খুলে চেষ্টা করুন।";return}
     try{await dl.save({filename:"testers-"+today()+".csv",data:"\ufeff"+lines.join("\n")});$("dMsg").textContent="ফাইল তৈরি হয়েছে।"}catch(e){$("dMsg").textContent="ডাউনলোড বাতিল বা আটকে গেছে।"}};
 }
-const annBox=()=>`<div class="alert" style="background:var(--blue);color:#fff"><div><b>ঘোষণা</b><br><span>${esc(CFG.announce)}</span></div></div>`;
+const annBox=()=>`<div class="alert" style="background:var(--blue);color:#fff"><div><b>${esc(L(["ঘোষণা","Announcement","सूचना"]))}</b><br><span>${esc(CFG.announce)}</span></div></div>`;
 
 /* ================= owner results ================= */
 function vResults(){
