@@ -436,13 +436,17 @@ window.__STANDALONE=true;
       profiles:async ids=>{const o={};ids.forEach(i=>{o[i]={name:(prof[i]&&prof[i].name)||"",guest:false}});return o}
     };
     window.__bbUser=()=>cur;
-    window.__bbSignOut=()=>auth.signOut().then(()=>{try{localStorage.removeItem("ss_state");localStorage.removeItem("mk_state")}catch(e){}location.hash="";location.reload()});
+    window.__bbSignOut=()=>Promise.resolve(window.__bbBeforeOut&&window.__bbBeforeOut()).catch(()=>{}).then(()=>auth.signOut()).then(()=>{try{localStorage.removeItem("ss_state");localStorage.removeItem("mk_state")}catch(e){}location.hash="";location.reload()});
   }
   /* AI partner through Firebase AI Logic (Gemini). If it isn't set up, the app falls back to its built-in practice partner. */
-  let sdkP=null;
+  let sdkP=null,acWhy=async()=>"no site key in firebase-config.js";
   const sdk=()=>sdkP??=(async()=>{const V="13.5.1";
     const A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),X=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
-    const app=A.initializeApp(C,"bb-ai");return{X,ai:X.getAI(app,{backend:new X.GoogleAIBackend()})}})().catch(e=>{sdkP=null;throw e});
+    const app=A.initializeApp(C,"bb-ai");
+    /* App Check: proves the request comes from this site (Google requires it for AI). Public reCAPTCHA Enterprise key in firebase-config.js */
+    const ck=String(window.BB_APPCHECK||"").trim();
+    if(ck){const K=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);const ac=K.initializeAppCheck(app,{provider:new K.ReCaptchaEnterpriseProvider(ck),isTokenAutoRefreshEnabled:true});acWhy=async()=>{try{const t=await K.getToken(ac);return t.token?"token ok":"no token"}catch(e){return String(e&&e.message||e)}}}
+    return{X,ai:X.getAI(app,{backend:new X.GoogleAIBackend()})}})().catch(e=>{sdkP=null;throw e});
   /* Text answers: try the main model first; if it is refused, busy or retired, use the lighter one. The last failure is kept so the cause can be shown. */
   const MODELS=[...new Set([window.BB_AI_MODEL||"gemini-3.8-flash","gemini-3.5-flash-lite"])];let mi=0,noThink=false,why=null;
   const errInfo=e=>{const msg=String(e&&e.message||e||"").replace(/key=[\w-]+/g,"key=…"),st=+(e&&e.customErrorData&&e.customErrorData.status)||+((/\[(\d{3}) /.exec(msg)||[])[1])||0;let code="X";
@@ -468,7 +472,7 @@ window.__STANDALONE=true;
           if(["NET","KEY","KEYLIMIT","SETUP","LOGIN"].includes(w.code)){why=w;throw e}
           if(w.code==="REQUEST"&&!noThink){noThink=true;continue}
           if(w.code==="JSON"&&!r)continue;break}}}
-    why=first.w;throw first.e};
+    why=first.w;if(why.code==="APPCHECK")why.msg="["+(await acWhy()).slice(0,300)+"]\n"+why.msg;throw first.e};
   /* Studio voices: Gemini text-to-speech (Indian / American, female / male), cached on the device so each line is made once */
   const TTSV=Object.assign({in_f:"Sulafat",in_m:"Iapetus",us_f:"Erinome",us_m:"Charon"},window.BB_VOICES||{});
   const ttsModels={},mem=new Map(),inflight=new Map();let fails=0,curA=null,curRes=null;
@@ -882,6 +886,10 @@ function save(){
   if(bref&&CFG.features.league){clearTimeout(bt);bt=setTimeout(()=>{if(lastBoard===weekXP()+S.nick)return;lastBoard=weekXP()+S.nick;bref.set({wk:weekStart(),wxp:weekXP(),xp:S.xp||0,nick:S.nick||"",t:Date.now()}).catch(()=>{})},1500)}
 }
 function flushCloud(){if(!ready||!ref)return;clearTimeout(st);const j=JSON.stringify(S);if(j===lastSaved)return;lastSaved=j;S.updated=Date.now();ref.set(JSON.parse(JSON.stringify(S))).catch(()=>{lastSaved=""})}
+/* progress that never reached the cloud is kept on the phone per account, so signing out or switching accounts can't lose it */
+const bakGet=id=>{try{return JSON.parse(localStorage.getItem("ss_bak_"+id)||"null")}catch(e){return null}},bakDel=id=>{try{localStorage.removeItem("ss_bak_"+id)}catch(e){}};
+const bakPut=()=>{if(S.own&&S.onboarded&&!S.unsync)try{localStorage.setItem("ss_bak_"+S.own,JSON.stringify(S))}catch(e){}};
+window.__bbBeforeOut=async()=>{if(!S.onboarded||!uid)return;S.own=uid;bakPut();if(!ref)return;const ok=await Promise.race([ref.set(JSON.parse(JSON.stringify(S))).then(()=>1,()=>0),new Promise(r=>setTimeout(()=>r(0),4000))]);if(ok)bakDel(uid)};
 addEventListener("pagehide",flushCloud);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushCloud()});
 (async()=>{
   if(!cl?.use){ready=true;return}
@@ -891,7 +899,12 @@ addEventListener("pagehide",flushCloud);document.addEventListener("visibilitycha
   uid=U?await U.id?.():null;
   if(db&&uid){
     ref=db.doc("testers/"+uid);bref=db.doc("board/"+uid);
-    try{const snap=await ref.get();if(snap.exists){const c=JSON.parse(JSON.stringify(snap.data()));const localNewer=!S.unsync&&S.own===uid&&(S.lt||0)>(c.lt||0)+1000&&S.onboarded;if(!localNewer){S=migrate(c);applyLook()}}else if(S.own&&S.own!==uid){S=fresh();applyLook()}delete S.unsync;ready=true;save()}catch(e){ref=null;bref=null;if(S.own&&S.own!==uid)S=fresh();if(!S.onboarded)S.unsync=1;ready=true}
+    const bk=bakGet(uid),other=S.own&&S.own!==uid;if(other)bakPut();
+    try{const snap=await ref.get();let c=snap.exists?JSON.parse(JSON.stringify(snap.data())):null;const newer=x=>x&&x.onboarded&&(x.lt||0)>((c&&c.lt)||0)+1000;
+      const local=!S.unsync&&S.own===uid&&newer(S);
+      if(newer(bk)&&!(S.own===uid&&(S.lt||0)>=bk.lt)){S=migrate(bk);applyLook()}else if(c){if(!local){S=migrate(c);applyLook()}}else if(other){S=fresh();applyLook()}
+      delete S.unsync;ready=true;save();bakDel(uid)}
+    catch(e){ref=null;bref=null;if(other||!S.onboarded){S=bk?migrate(bk):fresh();applyLook()}if(!S.onboarded)S.unsync=1;ready=true}
   }else ready=true;
   if(db){try{const c=await db.doc("config/app").get();if(c.exists){const d=c.data();CFG={...CFG,...JSON.parse(JSON.stringify(d)),features:{...CFG.features,...(d.features||{})}}}}catch(e){}AI=CFG.features.ai?AIraw:null}
   if(db&&uid){try{const ib=await db.doc("inbox/"+uid).get();if(ib.exists)INBOX=JSON.parse(JSON.stringify(ib.data()))}catch(e){}}

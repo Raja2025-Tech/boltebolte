@@ -12,3 +12,6 @@ window.BB_FIREBASE = {
 // ২) অ্যাডমিন — যে Google ইমেইল দিয়ে লগইন করলে অ্যাডমিন পোর্টাল খুলবে।
 //    firestore.rules ফাইলেও একই ইমেইল বসাতে হবে।
 window.BB_ADMINS = ["thetechachiever@gmail.com"];
+
+// ৩) App Check — reCAPTCHA Enterprise-এর site key (গোপন নয়)। AI চালাতে এটা লাগবে।
+window.BB_APPCHECK = "";
