@@ -15,3 +15,7 @@ window.BB_ADMINS = ["thetechachiever@gmail.com"];
 
 // ৩) App Check — reCAPTCHA Enterprise-এর site key (গোপন নয়)। AI চালাতে এটা লাগবে।
 window.BB_APPCHECK = "6LeY9E0uAAAAADxnPTNlThKler344Bc3XYoCvFAU";
+
+// ৪) নিজের AI সার্ভার (Cloudflare Worker)। ai-worker/worker.js বসানোর পর ঠিকানাটা এখানে বসবে।
+//    ঠিকানা থাকলে Gemini আর ব্যবহার হয় না, আর অভিভাবক অনুমতি দিলে শিশুরাও AI পায়।
+window.BB_AI_URL = "";
