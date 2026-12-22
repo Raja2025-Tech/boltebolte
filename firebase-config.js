@@ -18,4 +18,4 @@ window.BB_APPCHECK = "6LeY9E0uAAAAADxnPTNlThKler344Bc3XYoCvFAU";
 
 // ৪) নিজের AI সার্ভার (Cloudflare Worker)। ai-worker/worker.js বসানোর পর ঠিকানাটা এখানে বসবে।
 //    ঠিকানা থাকলে Gemini আর ব্যবহার হয় না, আর অভিভাবক অনুমতি দিলে শিশুরাও AI পায়।
-window.BB_AI_URL = "";
+window.BB_AI_URL = "https://dawn-limit-5e06.thetechachiever.workers.dev";
