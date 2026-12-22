@@ -14,4 +14,4 @@ window.BB_FIREBASE = {
 window.BB_ADMINS = ["thetechachiever@gmail.com"];
 
 // ৩) App Check — reCAPTCHA Enterprise-এর site key (গোপন নয়)। AI চালাতে এটা লাগবে।
-window.BB_APPCHECK = "";
+window.BB_APPCHECK = "6LeY9E0uAAAAADxnPTNlThKler344Bc3XYoCvFAU";
