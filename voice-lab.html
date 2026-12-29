@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';media-src blob: data:;connect-src https://texttospeech.googleapis.com;base-uri 'none';form-action 'none'">
+<title>গলা বাছাই</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f6fb,#0b0e1a);--card:light-dark(#fff,#141a2c);--ink:light-dark(#141834,#eef0fa);--mute:light-dark(#5a6380,#a3abc6);--line:light-dark(#cfd4ea,#2b3459);--blue:light-dark(#4f46e5,#8d87ff);--soft:light-dark(#eeedff,#1f2147);--bad:light-dark(#c02a30,#ff8a8d);--ok:light-dark(#0b7f53,#34d399)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;line-height:1.25;margin:0 0 4px}h2{font-size:19px;margin:0 0 8px}p{margin:.4em 0}.m{color:var(--mute);font-size:14.5px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:18px;box-shadow:0 5px 0 var(--line)}
+ol{padding-left:1.3em;margin:8px 0}li{margin:8px 0}a{color:var(--blue)}code{overflow-wrap:anywhere;background:var(--soft);border-radius:6px;padding:1px 6px;font-size:14px}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 12px}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:14px;min-height:46px;padding:8px 16px;box-shadow:0 3px 0 var(--line)}button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.pri{background:#4f46e5;color:#fff;border-color:#4f46e5;box-shadow:0 4px 0 #322aa8;width:100%;margin-top:12px}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.v{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.v label{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.v input{width:22px;height:22px;flex:none;accent-color:#4f46e5}.v small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.v button{flex:none}.v button.on,.ln.on{background:var(--soft);border-color:var(--blue)}
+.ln{padding:8px 12px;border-radius:12px;border:1px solid transparent;margin:4px 0;font-family:system-ui,sans-serif}
+.err{color:var(--bad);font-weight:600;white-space:pre-line}.res{font-family:system-ui,sans-serif;background:var(--soft);border-radius:12px;padding:12px;white-space:pre-line;overflow-wrap:anywhere;user-select:all}
+input[type=range]{padding:0;border:0;accent-color:#4f46e5;min-height:36px}
+</style></head><body><main>
+<h1>গলা বাছাই</h1><p class="m">Google-এর ভারতীয় ইংরেজি গলা শুনে শ্রেয়া আর ছেলের গলা ঠিক করো।</p>
+
+<section><details id="how" open><summary><b>আগে একবার key বানিয়ে নাও</b></summary>
+<ol>
+<li><b>আলাদা project বানাও:</b> <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">নতুন project</a>, নাম দাও <code>bolte-voice</code>।<br><span class="m">Bolte Bolte-র Firebase project (boltebolte-2027) ব্যবহার কোরো না। ওটায় billing জুড়লে app-টাও টাকার প্ল্যানে চলে যাবে।</span></li>
+<li><b>Billing জোড়ো:</b> <a href="https://console.cloud.google.com/billing/projects" target="_blank" rel="noopener">Billing</a>-এ গিয়ে <code>bolte-voice</code>-এর সঙ্গে জোড়ো। এখানে card লাগবে।</li>
+<li><b>API চালু করো:</b> ওপরে <code>bolte-voice</code> বাছা আছে দেখে <a href="https://console.cloud.google.com/apis/library/texttospeech.googleapis.com" target="_blank" rel="noopener">Text-to-Speech API</a>-তে Enable চাপো।</li>
+<li><b>Key বানাও:</b> <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a> → Create credentials → API key। API restrictions-এ শুধু <b>Cloud Text-to-Speech API</b> বেছে দাও।</li>
+</ol></details>
+<label for="key"><b>API key</b></label><input id="key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="এখানে বসাও">
+<p class="m">key শুধু Google-এ যায়। এই পাতা বন্ধ করলেই মুছে যায়। কাউকে, আমাকেও, পাঠিও না।</p>
+<button class="pri" id="go">গলাগুলো আনো</button><p class="err" id="err" role="alert" hidden></p></section>
+
+<div id="lab" hidden>
+<section><h2>কোন লাইন শুনে বাছবে</h2><textarea id="txt" rows="3" maxlength="200">Please switch on the fan. The tap in the bathroom is broken again.</textarea>
+<label for="rate"><b>গতি: <span id="rv">0.95</span></b></label><input id="rate" type="range" min="0.8" max="1.1" step="0.05" value="0.95"></section>
+<section><h2>শ্রেয়া (মেয়ের গলা)</h2><div id="F"></div></section>
+<section><h2>ছেলের গলা</h2><div id="M"></div></section>
+<section><h2>Day 4-এর পুরো কথোপকথন</h2><p class="m">ওপরে বাছা দুটো গলায় শোনাবে।</p><div id="conv"></div><button class="pri" id="play">কথোপকথন শোনো</button><p class="err" id="err2" role="alert" hidden></p></section>
+<section><h2>পছন্দ হলে এটা Claude-কে পাঠাও</h2><div class="res" id="res"></div><button id="cp" style="margin-top:12px;width:100%">কপি করো</button>
+<p class="m">এই পাতায় এখন পর্যন্ত <b id="used">0</b> অক্ষর খরচ হয়েছে। মাসে ১০ লাখ পর্যন্ত ফ্রি। একই জিনিস আবার শুনলে নতুন খরচ নেই।</p></section>
+</div></main>
+<script>
+{const $=i=>document.getElementById(i),API="https://texttospeech.googleapis.com/v1/",D=[["F","Can you give me a hand in the kitchen?"],["M","Sure. What should I do?"],["F","Please cut the onions. I'll start the rice."],["M","Okay. By the way, the tap in the bathroom is broken again."],["F","Oh no. I'll call the plumber tomorrow morning."],["M","Good. Dinner smells great, by the way!"]];
+const au=new Audio(),pick={F:"",M:""},cache=new Map();let used=0,tok=0,key="",more={F:false,M:false},V=[];
+const show=(el,m)=>{el.hidden=!m;el.textContent=m||""};
+const why=(st,m)=>/API key not valid|API_KEY_INVALID/i.test(m)?"key-টা ঠিক নেই। পুরোটা কপি হয়েছে কি না দেখো।":/billing/i.test(m)?"Billing জোড়া নেই। ২ নম্বর ধাপটা করে কয়েক মিনিট পরে আবার চেষ্টা করো।":/has not been used|disabled|SERVICE_DISABLED/i.test(m)?"Text-to-Speech API চালু নেই। ৩ নম্বর ধাপটা করে কয়েক মিনিট পরে আবার চেষ্টা করো।":/blocked|referer|restrict/i.test(m)?"key-র সীমা (restrictions) এই পাতাকে আটকাচ্ছে। API restrictions-এ Cloud Text-to-Speech API বাছা আছে কি না দেখো।":st===429?"একসঙ্গে অনেক চাওয়া হয়েছে। এক মিনিট পরে আবার চেষ্টা করো।":"Google দিতে পারল না।";
+async function call(path,body){let r;try{r=await fetch(API+path+(path.includes("?")?"&":"?")+"key="+encodeURIComponent(key),body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})}catch(e){throw new Error("নেট দেখে আবার চেষ্টা করো।")}
+  const j=await r.json().catch(()=>({}));if(!r.ok){const m=j.error?.message||"";throw new Error(why(r.status,m+JSON.stringify(j.error?.details||""))+(m?"\nGoogle: "+m.replaceAll(key,"***").slice(0,220):""))}return j}
+async function clip(name,text){const rate=+$("rate").value,k=name+"|"+rate+"|"+text;if(cache.has(k))return cache.get(k);
+  const j=await call("text:synthesize",{input:{text},voice:{languageCode:"en-IN",name},audioConfig:{audioEncoding:"MP3",speakingRate:rate}}),b=atob(j.audioContent),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  used+=text.length;$("used").textContent=used.toLocaleString("en-IN");const url=URL.createObjectURL(new Blob([u],{type:"audio/mpeg"}));cache.set(k,url);return url}
+const play=url=>new Promise((ok,no)=>{au.src=url;au.onended=()=>ok(true);au.onpause=()=>{if(!au.ended)ok(false)};au.onerror=()=>no(new Error("আওয়াজ চালানো গেল না।"));au.play().catch(e=>e.name==="AbortError"?ok(false):no(new Error("আওয়াজ আটকে গেছে। আবার চাপো।")))});
+const stop=()=>{tok++;au.pause();document.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));$("play").textContent="কথোপকথন শোনো"};
+const short=n=>n.replace("en-IN-","").replace("Chirp3-HD-","");
+const out=()=>{$("res").textContent=`শ্রেয়া: ${pick.F}\nছেলে: ${pick.M}\nগতি: ${$("rate").value}`};
+function draw(g){const box=$(g),l=V.filter(v=>v.g===g),n=more[g]?l.length:6;box.replaceChildren(...l.slice(0,n).map(v=>{const d=document.createElement("div"),lb=document.createElement("label"),i=document.createElement("input"),s=document.createElement("span"),sm=document.createElement("small"),b=document.createElement("button");d.className="v";i.type="radio";i.name=g;i.checked=pick[g]===v.name;i.onchange=()=>{pick[g]=v.name;out()};s.append(short(v.name));sm.textContent=v.name.includes("Chirp3")?"সবচেয়ে নতুন, স্বাভাবিক":"আগের ধরনের";s.append(sm);lb.append(i,s);b.textContent="শোনো";b.setAttribute("aria-label",short(v.name)+" শোনো");
+    b.onclick=async()=>{const was=b.classList.contains("on");stop();if(was)return;const t=$("txt").value.trim();if(!t)return;const me=tok;show($("err2"),"");b.classList.add("on");b.textContent="…";try{const u=await clip(v.name,t);if(me===tok){b.textContent="থামাও";await play(u)}}catch(e){show($("err2"),e.message);alertAt(d,e.message)}b.textContent="শোনো";if(me===tok)b.classList.remove("on")};d.append(lb,b);return d}));
+  if(l.length>n){const b=document.createElement("button");b.textContent=`আরও ${l.length-n}টা দেখাও`;b.style.cssText="width:100%;margin-top:10px";b.onclick=()=>{more[g]=true;draw(g)};box.append(b)}}
+function alertAt(d,m){d.nextElementSibling?.classList.contains("err")&&d.nextElementSibling.remove();const p=document.createElement("p");p.className="err";p.textContent=m;d.after(p);setTimeout(()=>p.remove(),9000)}
+$("go").onclick=async()=>{key=$("key").value.trim();if(!key){show($("err"),"আগে key বসাও।");return}const b=$("go");b.disabled=true;b.textContent="আনছি…";show($("err"),"");
+  try{const j=await call("voices?languageCode=en-IN"),rk=n=>n.includes("Chirp3")?0:n.includes("Neural2")?1:2;V=(j.voices||[]).filter(v=>/^en-IN-/.test(v.name)&&/Chirp3-HD|Neural2|Wavenet/.test(v.name)&&["FEMALE","MALE"].includes(v.ssmlGender)).map(v=>({name:v.name,g:v.ssmlGender[0]})).sort((a,b)=>rk(a.name)-rk(b.name)||a.name.localeCompare(b.name));
+    if(!V.some(v=>v.g==="F")||!V.some(v=>v.g==="M"))throw new Error("Google কোনো ভারতীয় ইংরেজি গলা দেখাল না।");for(const g of["F","M"]){pick[g]=V.find(v=>v.g===g).name;draw(g)}
+    $("conv").replaceChildren(...D.map(([g,t])=>{const p=document.createElement("p");p.className="ln";p.textContent=(g==="F"?"শ্রেয়া: ":"ছেলে: ")+t;return p}));out();$("lab").hidden=false;$("how").open=false;$("lab").scrollIntoView({behavior:"smooth"})}catch(e){show($("err"),e.message)}
+  b.disabled=false;b.textContent="গলাগুলো আনো"};
+$("rate").oninput=()=>{$("rv").textContent=(+$("rate").value).toFixed(2);out()};
+$("play").onclick=async()=>{const was=$("play").textContent==="থামাও";stop();if(was)return;const me=tok,ls=document.querySelectorAll(".ln");$("play").textContent="থামাও";show($("err2"),"");
+  try{for(let i=0;i<D.length&&me===tok;i++){const next=D[i+1]&&clip(pick[D[i+1][0]],D[i+1][1]).catch(()=>{}),u=await clip(pick[D[i][0]],D[i][1]);if(me!==tok)return;ls[i].classList.add("on");await play(u);ls[i].classList.remove("on");await next;await new Promise(r=>setTimeout(r,350))}}catch(e){show($("err2"),e.message)}if(me===tok)stop()};
+$("cp").onclick=async()=>{const b=$("cp");try{await navigator.clipboard.writeText($("res").textContent);b.textContent="কপি হয়েছে"}catch(e){b.textContent="লেখাটা চেপে ধরে কপি করো"}setTimeout(()=>b.textContent="কপি করো",2500)};
+}
+</script></body></html>
