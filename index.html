@@ -592,6 +592,8 @@ window.__STANDALONE=true;
       try{q=await fetch(AIURL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({audio}),signal:ab.signal})}catch(e){throw{code:"NET"}}
       if(q.status===401&&!k)continue;const d=await q.json().catch(()=>({}));if(!q.ok)throw{code:d.error||"BUSY"};return d.text}
     finally{clearTimeout(tm)}}};
+  /* keeps the app and the recordings already heard on the phone: opens fast, and works when the net drops */
+  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>setTimeout(()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}),2500));
   const BD=SRC||GUM&&AIURL?{
     onPartial:fn=>H.p.push(fn),onFinal:fn=>H.f.push(fn),onState:fn=>H.s.push(fn),
     /* resolves once listening; o.quiet = silence in ms that ends the turn (0 = by hand), o.own = always use our recorder */
@@ -675,7 +677,13 @@ window.__STANDALONE=true;
   const parse=tx=>{tx=tx.trim().replace(/^```(json)?/i,"").replace(/```$/,"").trim();try{return JSON.parse(tx)}catch(e){const a=tx.indexOf("{"),b=tx.lastIndexOf("}");if(a>=0&&b>a)return JSON.parse(tx.slice(a,b+1));throw e}};
   /* Our own AI server (Cloudflare Worker, open Gemma model). When its address is set in firebase-config.js, Gemini is never loaded. */
   
-  const askW=async(text,json,said)=>{const fail=(code,status,msg)=>{why={code,status,msg:String(msg||"").slice(0,300),model:"worker"};const e=new Error(code);e.code=code;return e};
+  /* circuit breaker: after two slow or failed answers in a row the app stops asking for a minute (ten when the daily limit is over), so nobody waits for nothing */
+  const brk={n:0,till:0,w:null};
+  const askW=async(text,json,said)=>{
+    if(Date.now()<brk.till){why=brk.w;const e=new Error(why.code);e.code=why.code;throw e}
+    try{const r=await askW1(text,json,said);brk.n=0;return r}
+    catch(e){if(["SLOW","BUSY","QUOTA"].includes(e.code)){if(++brk.n>=2){brk.w=why;brk.till=Date.now()+(e.code==="QUOTA"?6e5:6e4);brk.n=1}}else if(e.code==="SAFE")brk.n=0;throw e}};
+  const askW1=async(text,json,said)=>{const fail=(code,status,msg)=>{why={code,status,msg:String(msg||"").slice(0,300),model:"worker"};const e=new Error(code);e.code=code;return e};
     for(let k=0;k<2;k++){const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),25000);
       try{if(!cur)throw fail("LOGIN",0,"");const tok=await cur.getIdToken(k>0);let q;
         try{q=await fetch(AIURL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({prompt:text,json:!!json,kid:!!(window.__bbKid&&window.__bbKid()),said:said||""}),signal:ab.signal})}catch(e){throw fail(ab.signal.aborted?"SLOW":"NET",0,e&&e.message)}
@@ -1357,7 +1365,7 @@ const KIDS={"k1":[{"t":["Hello!","হ্যালো!","हैलो!"],"e":"�
 const KQ={"k1":[["What is your name?","তোমার নাম কী?","तुम्हारा नाम क्या है?"],["How old are you?","তোমার বয়স কত?","तुम कितने साल के हो?"],["What colour do you like?","কোন রং ভালো লাগে?","कौन सा रंग पसंद है?"],["What animal do you like?","কোন প্রাণী ভালো লাগে?","कौन सा जानवर पसंद है?"],["What fruit do you like?","কোন ফল ভালো লাগে?","कौन सा फल पसंद है?"],["Who is your best friend?","তোমার সবচেয়ে ভালো বন্ধু কে?","तुम्हारा सबसे अच्छा दोस्त कौन है?"],["What did you eat today?","আজ কী খেয়েছ?","आज क्या खाया?"],["What toy do you like?","কোন খেলনা ভালো লাগে?","कौन सा खिलौना पसंद है?"],["Are you happy today?","আজ তুমি খুশি?","आज तुम ख़ुश हो?"],["Can you count to five?","পাঁচ পর্যন্ত গুনতে পারো?","पाँच तक गिन सकते हो?"]],"k2":[["What did you do at school today?","আজ স্কুলে কী করলে?","आज स्कूल में क्या किया?"],["What game do you like to play?","কোন খেলা খেলতে ভালো লাগে?","कौन सा खेल खेलना पसंद है?"],["Tell me about your best friend.","তোমার সবচেয়ে ভালো বন্ধুর কথা বলো।","अपने सबसे अच्छे दोस्त के बारे में बताओ।"],["What do you like to eat at home?","বাড়িতে কী খেতে ভালো লাগে?","घर पर क्या खाना पसंद है?"],["What did you do last Sunday?","গত রবিবার কী করেছ?","पिछले रविवार क्या किया?"],["Which subject is easy for you?","কোন বিষয়টা তোমার সহজ লাগে?","कौन सा विषय तुम्हें आसान लगता है?"],["What do you do before you sleep?","ঘুমোনোর আগে কী করো?","सोने से पहले क्या करते हो?"],["What makes you laugh?","কীসে তোমার হাসি পায়?","तुम्हें किस बात पर हँसी आती है?"],["If you had a pet, what would you name it?","পোষা প্রাণী থাকলে কী নাম দিতে?","पालतू जानवर होता तो क्या नाम रखते?"],["What do you want to learn next?","এরপর কী শিখতে চাও?","अब आगे क्या सीखना चाहते हो?"]],"k3":[["What was the best part of your day?","আজকের দিনের সবচেয়ে ভালো অংশ কোনটা?","आज के दिन का सबसे अच्छा हिस्सा क्या था?"],["What do you and your friends talk about?","বন্ধুদের সঙ্গে কী নিয়ে গল্প করো?","दोस्तों के साथ किस बारे में बातें करते हो?"],["Which subject is hard for you, and why?","কোন বিষয়টা কঠিন লাগে, আর কেন?","कौन सा विषय मुश्किल लगता है, और क्यों?"],["What would you change about your school?","স্কুলের কোন জিনিসটা বদলাতে চাও?","अपने स्कूल में क्या बदलना चाहोगे?"],["Tell me about something you are proud of.","এমন কিছু বলো যেটা নিয়ে তোমার গর্ব হয়।","कोई ऐसी बात बताओ जिस पर तुम्हें गर्व है।"],["What do you do when you feel stressed?","চাপ লাগলে কী করো?","तनाव हो तो क्या करते हो?"],["Which place in India do you want to visit?","ভারতের কোন জায়গায় যেতে চাও?","भारत की कौन सी जगह जाना चाहते हो?"],["What skill do you want to learn this year?","এ বছর কোন কাজটা শিখতে চাও?","इस साल कौन सा हुनर सीखना चाहते हो?"],["Who is a person you look up to?","কাকে দেখে তুমি অনুপ্রেরণা পাও?","तुम किसे देखकर प्रेरणा लेते हो?"],["How do you spend your free time?","হাতে সময় থাকলে কী করো?","ख़ाली समय कैसे बिताते हो?"]]};
 const KSAY=["Wow, that's nice!", "Very good!", "I like that!", "Really? That's great!", "Well said!", "Good job!"];
 /* ================= version, updates, install, privacy ================= */
-const APPV="1.6.0",APPB=+"160"||0,PRIV="2026-12-22b";
+const APPV="1.6.1",APPB=+"161"||0,PRIV="2026-12-22b";
 const aiAge=()=>!isKid();
 /* under-18s use the built-in practice partner and recorded voices unless a parent turns the AI on */
 window.__bbKid=()=>isKid();
